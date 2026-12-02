@@ -60,6 +60,10 @@ namespace ACE.Server.WorldObjects
                 return;
             }
 
+            // the "dink" players expect when an NPC takes what they handed over. The stock Give path plays it; our
+            // Refuse-then-consume route has to play it itself, and only on an actual take (Chris, TEST 2026-12-02).
+            npc?.EnqueueBroadcast(new GameMessageSound(npc.Guid, Sound.ReceiveItem));
+
             var count = (GetProperty(PropertyInt.ShadowgainScintTurnIns) ?? 0) + 1;
             SetProperty(PropertyInt.ShadowgainScintTurnIns, count);
 
