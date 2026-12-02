@@ -20,6 +20,7 @@ set -euo pipefail
 
 SRC="C:/Games/Claude AC/Shadowgain/landing"
 KEY="C:/Users/Chris/.ssh/shadowgain_ed25519"
+[ -f "$KEY" ] || KEY="$HOME/.ssh/shadowgain_root_ed25519"   # 233: the Linux seat's LIVE root key
 HOST="root@137.184.1.44"
 DEST="/var/www/shadowgain"
 SSH="ssh -i $KEY -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR"

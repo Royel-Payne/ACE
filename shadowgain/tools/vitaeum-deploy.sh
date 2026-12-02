@@ -29,6 +29,7 @@ SRCDIR="$(dirname "$SRC")"
 ASSETS=(vitaeum-logo.png)
 BLOCK="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/Caddyfile.vitaeum"
 KEY="C:/Users/Chris/.ssh/shadowgain_ed25519"
+[ -f "$KEY" ] || KEY="$HOME/.ssh/shadowgain_root_ed25519"   # 233: the Linux seat's LIVE root key
 HOST="root@137.184.1.44"
 DEST="/var/www/vitaeum"
 NAME="vitaeum.shadowgain.com"

@@ -33,6 +33,7 @@
 set -euo pipefail
 
 KEY="${SG_KEY:-C:/Users/Chris/.ssh/shadowgain_ed25519}"
+[ -f "$KEY" ] || KEY="$HOME/.ssh/shadowgain_root_ed25519"   # 233: the Linux seat's LIVE root key
 HOST="${SG_HOST:-root@137.184.1.44}"
 SSH="ssh -i $KEY -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR"
 REMOTE_DIR="/opt/ACE/bot/announcements"

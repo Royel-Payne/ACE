@@ -32,6 +32,7 @@ set -euo pipefail
 # 191: parameterised so the isolation guard can VERIFY the target. Defaults stay LIVE, so mainline
 # behaviour is unchanged; the experiment worktree must pass SG_HOST/SG_KEY/SG_CONTAINER explicitly.
 KEY="${SG_KEY:-C:/Users/Chris/.ssh/shadowgain_ed25519}"
+[ -f "$KEY" ] || KEY="$HOME/.ssh/shadowgain_root_ed25519"   # 233: the Linux seat's LIVE root key
 HOST="${SG_HOST:-root@137.184.1.44}"
 CONTAINER="${SG_CONTAINER:-ace-server}"
 SSH="ssh -i $KEY -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR"

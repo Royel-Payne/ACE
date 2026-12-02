@@ -33,6 +33,7 @@
 set -euo pipefail
 
 KEY="C:/Users/Chris/.ssh/shadowgain_ed25519"
+[ -f "$KEY" ] || KEY="$HOME/.ssh/shadowgain_root_ed25519"   # 233: the Linux seat's LIVE root key
 HOST="root@137.184.1.44"
 SSH="ssh -i $KEY -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR"
 
@@ -307,7 +308,11 @@ if [ "$UP" = true ]; then
   # DO NOT tune this to make the timer faster without re-measuring the whole run. The page polls
   # every 10s, so 10s is the only interval below 15 that a human could notice - and a ~7.8s run
   # against a 10s timer is a 78% duty cycle, which is the thin margin this change exists to remove.
-  { echo serverstatus; echo sg-roster; } | timeout -s KILL 3 docker attach --sig-proxy=false ace-server >/dev/null 2>&1 || true
+  # 233 / Task 230: write the commands straight into ACE's console (PID 1's stdin) with `docker exec`
+  # instead of `docker attach`. The attach cost ~2.9s of dockerd CPU every run, because it never exits on
+  # its own and has to be killed by the timeout; the exec returns in ~0.2s (measured on LIVE 2026-12-02,
+  # reply in the log as before). Same console, same commands, same reply path below.
+  timeout -s KILL 5 docker exec ace-server sh -c 'printf "serverstatus\nsg-roster\n" > /proc/1/fd/0' >/dev/null 2>&1 || true
   sleep 1
   # `--tail` IS NOT OPTIONAL, IT IS THE WHOLE COST. 039 section E bounded this read with
   # `--since` so it would not grow with uptime - but `--since` only bounds the OUTPUT. Docker
@@ -425,10 +430,35 @@ mv /opt/ACE/.online-names.json.tmp /opt/ACE/online-names.json
 # meant a stopping server could stall the run past its own 15s timer, leaving status.json
 # stale at the last "Online" - the panel then lied for as long as the daemon was busy.
 # Collapsing to one call also cuts ~2/3 of the runtime on every normal run.
-STATS=$(timeout -s KILL 10 docker stats --no-stream --format '{{.Name}}|{{.CPUPerc}}|{{.MemUsage}}' 2>/dev/null || true)
-CPU_ACE=$(printf '%s\n' "$STATS" | awk -F'|' '/^ace-server\|/{gsub(/%/,"",$2); print $2}' | head -1)
-CPU_DB=$(printf '%s\n' "$STATS"  | awk -F'|' '/^ace-db\|/{gsub(/%/,"",$2); print $2}'     | head -1)
-MEM_ACE=$(printf '%s\n' "$STATS" | awk -F'|' '/^ace-server\|/{split($3,a," "); print a[1]}' | head -1 | sed 's/MiB$//')
+# 233 / Task 230: read the containers' cgroup counters instead of `docker stats`.
+#
+# `docker stats --no-stream` cost ~2.5s of dockerd CPU per run; together with the console attach
+# (replaced above) that was 45.7s of dockerd CPU per 60s - three quarters of a core spent on a status
+# panel (228 Finding 1). The kernel already keeps the numbers docker stats reports, per container, in
+# cgroup v2: cpu.stat usage_usec (CPU time, so a percentage needs the previous sample - kept in a state
+# file) and memory.current minus inactive_file (exactly what docker's MemUsage shows: verified on LIVE
+# 2026-12-02, 1,881 MiB here against docker's 1.833 GiB). No daemon call except one cheap inspect.
+#
+# CPU% keeps docker's scale: 100 = one full core. The first run after a restart has no previous sample
+# and reports null, which the sanitiser below already handles.
+CG_STATE="${SG_CG_STATE:-/opt/ACE/.cgstate}"
+cg_dir() { local id; id=$(timeout -s KILL 5 docker inspect -f '{{.Id}}' "$1" 2>/dev/null) || return 1; [ -n "$id" ] && echo "/sys/fs/cgroup/system.slice/docker-$id.scope"; }
+cg_usage() { awk '/^usage_usec/{print $2}' "$1/cpu.stat" 2>/dev/null; }
+cg_mem_mib() { local cur inact; cur=$(cat "$1/memory.current" 2>/dev/null) || return 1; inact=$(awk '/^inactive_file /{print $2}' "$1/memory.stat" 2>/dev/null); awk -v c="$cur" -v i="${inact:-0}" 'BEGIN{printf "%.1f", (c-i)/1048576}'; }
+NOW_US=$(($(date +%s%N)/1000))
+ACE_CG=$(cg_dir ace-server || true); DB_CG=$(cg_dir ace-db || true)
+ACE_U=$( [ -n "$ACE_CG" ] && cg_usage "$ACE_CG" || true ); DB_U=$( [ -n "$DB_CG" ] && cg_usage "$DB_CG" || true )
+CPU_ACE=""; CPU_DB=""
+if [ -f "$CG_STATE" ]; then
+  read -r P_T P_ACE P_DB < "$CG_STATE" || true
+  if [ -n "${P_T:-}" ] && [ "$NOW_US" -gt "$P_T" ]; then
+    DT=$((NOW_US - P_T))
+    [ -n "$ACE_U" ] && [ -n "${P_ACE:-}" ] && [ "$ACE_U" -ge "$P_ACE" ] && CPU_ACE=$(awk -v d=$((ACE_U - P_ACE)) -v t=$DT 'BEGIN{printf "%.2f", d*100/t}')
+    [ -n "$DB_U" ]  && [ -n "${P_DB:-}" ]  && [ "$DB_U"  -ge "$P_DB"  ] && CPU_DB=$(awk -v d=$((DB_U - P_DB)) -v t=$DT 'BEGIN{printf "%.2f", d*100/t}')
+  fi
+fi
+echo "$NOW_US ${ACE_U:-0} ${DB_U:-0}" > "$CG_STATE.tmp" && mv -f "$CG_STATE.tmp" "$CG_STATE"
+MEM_ACE=$( [ -n "$ACE_CG" ] && cg_mem_mib "$ACE_CG" || true )
 LOAD1=$(awk '{print $1}' /proc/loadavg)
 MEM_USED=$(free -m | awk '/Mem:/{print $3}')
 MEM_AVAIL=$(free -m | awk '/Mem:/{print $7}')
