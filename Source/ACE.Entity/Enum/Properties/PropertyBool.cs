@@ -217,5 +217,9 @@ namespace ACE.Entity.Enum.Properties
         // NPC's weenie in the world DB, never on a player - Creature.ActOnUse routes a marked
         // NPC to the hard-confirm dialog instead of emote chatter.
         ShadowgainMuleTrainer            = 9105,
+
+        // Shadowgain 233: weenie marker for Monroe the Stipend Officer (set by worldDB 009). Creature.ActOnUse routes a
+        // marked NPC to Player.HandleStipendClaim - the 3-day clock with banked pickups - instead of his stock emotes.
+        ShadowgainStipendOfficer         = 9106,
     }
 }

@@ -343,6 +343,12 @@ namespace ACE.Server.WorldObjects
                 return;
             }
 
+            // Shadowgain 233: Monroe's stipends on the banked 3-day clock. HandleStipendClaim returns false to hand the
+            // visit to his stock emotes (first-ever collection, or stipend_banking_enabled off).
+            if ((GetProperty(PropertyBool.ShadowgainStipendOfficer) ?? false) && worldObject is Player stipendPlayer
+                && stipendPlayer.HandleStipendClaim(this))
+                return;
+
             // handled in base.OnActivate -> EmoteManager.OnUse()
         }
 

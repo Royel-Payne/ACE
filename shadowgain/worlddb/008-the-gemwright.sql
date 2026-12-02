@@ -17,7 +17,7 @@
 -- Enum values generated from source, never typed: EmoteCategory Refuse=1, Use=7; EmoteType IncrementIntStat=54,
 -- Tell=10; PropertyInt.ShadowgainScintTurnIns=9101.
 --
--- Look cloned from Talira Dain, Archmage (25584): attributes, appearance and worn outfit. Not her emotes.
+-- Body cloned from Talira Dain, Archmage (25584): attributes and appearance, not her emotes or outfit (see below).
 -- SPAWN: guid 0x7C6A907C (next free tail slot in Arwic's static range), Chris's /loc beside Monroe and Marid,
 -- the Stipend Officer and Vendor: 0xC6A9001C [76.073524 93.859978 42.005001].
 --
@@ -67,11 +67,20 @@ INSERT INTO ace_world.weenie_properties_string (object_Id, type, value) VALUES
   (900233, 1, 'Sereth Duskmantle'),
   (900233, 5, 'Shadow Gemwright');                    -- 5 = Template, the title under the name
 
+-- Worn outfit, explicit rather than cloned: Talira's Asheron's Supreme Raiment, crown and sollerets did not render on
+-- the clone (TEST 2026-12-02: he stood in his smallclothes holding only the stone). Chris's call, "as a mean JOKE": the
+-- man who takes your Scintillating Gems wears what they used to buy, in its ORIGINAL pre-nerf cut (6600/6606, base
+-- AL 190; the patched "new" versions are 7658/7689 at 150), with gold plate hands and feet and an old purple Olthoi
+-- helm. Palettes from ACE's PaletteTemplate enum, computed, not typed: LightGoldMetal = 34, Purple = 13.
 INSERT INTO ace_world.weenie_properties_create_list
   (object_Id, destination_Type, weenie_Class_Id, stack_Size, palette, shade, try_To_Bond)
-  SELECT 900233, destination_Type, weenie_Class_Id, stack_Size, palette, shade, try_To_Bond
-    FROM ace_world.weenie_properties_create_list
-   WHERE object_Id = 25584 AND destination_Type = 2;
+VALUES
+  (900233, 2,  6600, 1,  0, 0,   0),    -- Greater Amuli Shadow Coat (original)
+  (900233, 2,  6606, 1,  0, 0,   0),    -- Greater Amuli Shadow Leggings (original)
+  (900233, 2,    57, 1, 34, 0.5, 0),    -- Platemail Gauntlets, gold
+  (900233, 2,   107, 1, 34, 0.5, 0),    -- Sollerets, gold
+  (900233, 2,  3715, 1, 13, 0.5, 0),    -- Olthoi Helm (old helmolthoi), purple
+  (900233, 2,  8904, 1,  0, 0,   0);    -- Focusing Stone, in hand
 
 -- the emotes: Use (talk) explains; each Refuse routes one kind of turn-in to the server
 INSERT INTO ace_world.weenie_properties_emote (object_Id, category, probability, weenie_Class_Id) VALUES
