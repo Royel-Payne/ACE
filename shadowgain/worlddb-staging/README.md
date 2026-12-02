@@ -8,3 +8,6 @@ To ship: set the final knobs, `git mv` it into `worlddb/`, and deploy per DEPLOY
 
 - `010-egg-orchard-density.sql` (Task 234): TEST runs three densities side by side (EO +1, East +2, West +3 per
   spot, 120 s respawn). LIVE gets one setting, chosen with Chris.
+- `011-matron-hive-east-retail-layout.sql` (Task 234): Matron Hive East back to the normal layout from stock GDLE's spawn
+  map (182 Slayers/Slashers on a 3-min linkable generator) instead of ACE-World's invasion-event generators (~414).
+  Generated from GDLE JSON. West/North/South hives (lower tiers) untouched pending Chris.
