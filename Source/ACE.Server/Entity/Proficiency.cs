@@ -182,6 +182,7 @@ namespace ACE.Server.Entity
             // bonus is absorbed rather than added. That is deliberate - it behaves exactly like
             // spec_gain_multiplier, ProgressionSpeed and the fellowship buff above.
             multiplier *= player.GetUseXpBonusMultiplier();
+            multiplier *= player.GetAreaAwardMultiplier();      // Shadowgain 233: the hunting ladder
 
             // Shadowgain 175: Lockpick, whose difficulty input is CAPPED BY AUTHORED DATA rather
             // than by what the player chooses to face.

@@ -29,7 +29,7 @@ namespace ACE.Server.WorldObjects
             // Shadowgain 233: the Scintillating Gem boost speeds luminance from KILLS too (Chris, 2026-12-01: "a big chunk
             // of luminance augments" is part of the 500-hour target). Quest luminance is a fixed reward and stays fixed.
             if (xpType == XpType.Kill)
-                modifier *= 1.0 + GetScintBoostBonus();
+                modifier *= (1.0 + GetScintBoostBonus()) * GetAreaAwardMultiplier();
 
             var m_amount = (long)Math.Round(amount * enchantment * modifier);
 

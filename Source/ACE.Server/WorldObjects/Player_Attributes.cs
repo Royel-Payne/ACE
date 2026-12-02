@@ -190,6 +190,7 @@ namespace ACE.Server.WorldObjects
             // a fifth less than the tooltip claims, and would reintroduce exactly the skill-only gap
             // 199 existed to close.
             multiplier *= GetUseXpBonusMultiplier();
+            multiplier *= GetAreaAwardMultiplier();             // Shadowgain 233: the hunting ladder
 
             // overlapping mapping: an action feeds a primary attribute fully and a related one partially.
             // weightOverride lets a caller set its own fraction (011 uses it so spell-aiming Coordination
