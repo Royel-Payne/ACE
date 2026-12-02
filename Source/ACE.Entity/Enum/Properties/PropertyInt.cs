@@ -656,6 +656,13 @@ namespace ACE.Entity.Enum.Properties
         // idea what 9101 is, so it never leaves the server. Survives awakening because Enlightenment only
         // clears what it names, and it does not name this.
         ShadowgainScintTurnIns                   = 9101,
+
+        // Shadowgain 234: trophies banked toward the next gem turn-in, one counter per trophy kind. Sereth takes trophies
+        // one at a time (a single fin, or whatever stack of essences is handed over) and keeps the remainder here until
+        // the emote's StackSize is reached. Server-side only, like 9101; survives Enlightenment for the same reason.
+        ShadowgainScintBankFins                  = 9102,   // Gold Shallows Shredder Fin (31904), Vissidal
+        ShadowgainScintBankEssences              = 9103,   // Corrupted Essence (44470), Dark Isle
+        ShadowgainScintBankLesserEssences        = 9104,   // Lesser Corrupted Essence (44469), Dark Isle
     }
 
     public static class PropertyIntExtensions

@@ -3467,7 +3467,12 @@ namespace ACE.Server.WorldObjects
                     Session.Network.EnqueueSend(new GameMessageSystemChat($"You allow {target.Name} to examine your {item.NameWithMaterial}.", ChatMessageType.Broadcast));
                     Session.Network.EnqueueSend(new GameEventInventoryServerSaveFailed(Session, item.Guid.Full, WeenieError.TradeAiRefuseEmote));
 
-                    target.EmoteManager.ExecuteEmoteSet(emoteResult, this);
+                    // Shadowgain 234: tell a trophy turn-in WHICH object was handed over (one fin, or one stack of
+                    // essences). Zero-delay emote actions run synchronously inside ExecuteEmoteSet, so this is only
+                    // ever set for the duration of the call.
+                    ShadowgainGivenItem = item;
+                    try { target.EmoteManager.ExecuteEmoteSet(emoteResult, this); }
+                    finally { ShadowgainGivenItem = null; }
                 }
                 else
                 {
