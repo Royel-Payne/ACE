@@ -2,7 +2,6 @@ using System;
 using System.Diagnostics;
 
 using ACE.Entity.Enum;
-using ACE.Server.Managers;
 
 namespace ACE.Server.WorldObjects
 {
@@ -13,9 +12,6 @@ namespace ACE.Server.WorldObjects
         public double NextMonsterTickTime;
 
         private bool firstUpdate = true;
-
-        // Shadowgain 234: when this sticky attacker's position may next be broadcast (monster_sticky_position_sync)
-        private double nextStickyPositionSync;
 
         /// <summary>
         /// Primary dispatch for monster think
@@ -120,21 +116,7 @@ namespace ACE.Server.WorldObjects
             }
 
             if (PhysicsObj.IsSticky)
-            {
-                // Shadowgain 234: keep sending a stuck (sticky) melee attacker's position to clients, as retail's server
-                // did - acre's divergence register row 50: retail sent a 0xF748 with every sticky attack (93 of 93,
-                // ~one per 0.69 s per creature); ACE sends one per approach (moveBit, upstream f953637c, 2020) and the
-                // client's 1.0 s STICKY_TIMEOUT then lapses between ACE's sticky re-arms (row 2), so a packed ring of
-                // attackers drifts out of sync with the server: no room to swing, or "out of reach". The server's own
-                // position was already updated here every tick; only the broadcast is new. OFF = stock ACE.
-                var send = PropertyManager.GetBool("monster_sticky_position_sync").Item
-                    && currentUnixTime >= nextStickyPositionSync;
-
-                UpdatePosition(send);
-
-                if (send)
-                    nextStickyPositionSync = currentUnixTime + PropertyManager.GetDouble("monster_sticky_position_interval").Item;
-            }
+                UpdatePosition(false);
 
             // get distance to target
             var targetDist = GetDistanceToTarget();

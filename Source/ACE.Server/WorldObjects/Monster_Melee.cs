@@ -357,7 +357,23 @@ namespace ACE.Server.WorldObjects
         /// </summary>
         public void DoSwingMotion(WorldObject target, MotionCommand motionCommand, out float animLength, out List<(float time, AttackHook attackHook)> attackFrames)
         {
-            if (!moveBit)
+            // Shadowgain 234: what the client is told about this attacker's position as it swings.
+            //  OFF (stock ACE, upstream f953637c 2020): ONE position per approach, sent with adminMove = true, which bumps
+            //      the TELEPORT sequence - the client placement-teleports the creature (probe / push-out / spiral, acre
+            //      remote-objects.md section 4), then hears nothing more while it is stuck.
+            //  ON  (retail): an ORDINARY position with EVERY sticky attack. acre collision.md section 3.15.9 (g), from the
+            //      retail corpus: 93 of 93 sticky attack states carried a 0xF748 for the same creature, 79 in the same
+            //      ~20 ms. On the client an ordinary position is an interpolation node, not a snap; while the stick is
+            //      armed the sticky steer REPLACES the node's step, and a stuck creature can never be blipped by the
+            //      interpolation ladder (movement.md section 3.11.2 (i), (j)). Between sticks (ACE re-arms every 1.2-2.1 s
+            //      against the client's 1.0 s timeout) the creature walks to that node instead of standing inert, and each
+            //      received position re-anchors its leash, so a long fight cannot exhaust it and freeze the creature.
+            //      Upstream's pre-2020 snap-back came from ALSO sending every 0.2 s monster tick, which queued a trail of
+            //      stale nodes; this sends one per swing and nothing per tick. The server's position is current: the tick
+            //      runs UpdatePosition(false) on a sticky monster before it attacks.
+            if (PropertyManager.GetBool("monster_sticky_position_sync").Item)
+                SendUpdatePosition();
+            else if (!moveBit)
             {
                 SendUpdatePosition(true);
                 moveBit = true;
