@@ -650,6 +650,12 @@ namespace ACE.Entity.Enum.Properties
         VisualClothingPriority                   = 9013,
         SquelchGlobal                            = 9014,
         InventoryOrder                           = 9015,
+
+        // Shadowgain 233: how many Scintillating Gems this character has turned in for the permanent gain
+        // boost. 9100+ is this fork's range (see PropertyBool 9101). NOT [SendOnLogin]: the client has no
+        // idea what 9101 is, so it never leaves the server. Survives awakening because Enlightenment only
+        // clears what it names, and it does not name this.
+        ShadowgainScintTurnIns                   = 9101,
     }
 
     public static class PropertyIntExtensions

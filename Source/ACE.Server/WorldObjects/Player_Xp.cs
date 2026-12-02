@@ -887,7 +887,43 @@ namespace ACE.Server.WorldObjects
         /// </summary>
         public double GetUseXpBonusMultiplier()
         {
-            return 1.0 + GetTrinketXpBonus() + GetQuickLearnerBonus();
+            return 1.0 + GetTrinketXpBonus() + GetQuickLearnerBonus() + GetScintBoostBonus();
+        }
+
+        /// <summary>
+        /// Shadowgain 233: the Scintillating Gem boost, as an additive fraction (0.10 = +10%).
+        ///
+        /// The end-game pass exists because the top of the curve is where players quit: every character above
+        /// level 197 that stopped playing stopped between 197 and 256, and nobody had ever awakened. Chris's
+        /// target: ~500 played hours (VTank counted) reaches 275, and 900-1,100 hours means one or two
+        /// awakenings. Measured that is roughly 4x today's top-end pace, split between the hunting ladder and
+        /// this boost. Gated at level 150 by the turn-in, so it accelerates exactly the stretch that walls.
+        ///
+        /// Applied at the SOURCE, like 211/212, so the TotalExperience == skill + attribute invariant holds by
+        /// construction (see GetTrinketXpBonus).
+        /// </summary>
+        public double GetScintBoostBonus()
+        {
+            if (!PropertyManager.GetBool("scint_boost_enabled").Item)
+                return 0.0;
+
+            return ScintBoostFor(GetProperty(PropertyInt.ShadowgainScintTurnIns) ?? 0);
+        }
+
+        /// <summary>Shadowgain 233: the boost a given number of turn-ins is worth, ignoring the master switch.</summary>
+        public static double ScintBoostFor(int turnIns)
+        {
+            if (turnIns <= 0)
+                return 0.0;
+
+            var majorCount = Math.Max(0, PropertyManager.GetLong("scint_boost_major_count").Item);
+            var majorPct = PropertyManager.GetDouble("scint_boost_major_pct").Item;
+            var tailPct = PropertyManager.GetDouble("scint_boost_tail_pct").Item;
+
+            var major = Math.Min(turnIns, majorCount);
+            var tail = Math.Max(0, turnIns - majorCount);
+
+            return Math.Max(0.0, major * majorPct + tail * tailPct);
         }
 
         /// <summary>

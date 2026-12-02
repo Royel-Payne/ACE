@@ -443,6 +443,14 @@ namespace ACE.Server.WorldObjects.Managers
                 /* increments a PropertyInt stat by some amount */
                 case EmoteType.IncrementIntStat:
 
+                    // Shadowgain 233: the gem NPC's turn-in. Its emote only routes here; the player decides (level gate,
+                    // item count, consume, count, message) so a refusal never takes anything. See Player.HandleScintTurnIn.
+                    if (player != null && emote.Stat == (int)PropertyInt.ShadowgainScintTurnIns)
+                    {
+                        player.HandleScintTurnIn(WorldObject, emote.WeenieClassId, emote.StackSize);
+                        break;
+                    }
+
                     if (targetObject != null && emote.Stat != null)
                     {
                         var intProperty = (PropertyInt)emote.Stat;
@@ -450,7 +458,9 @@ namespace ACE.Server.WorldObjects.Managers
                         current += emote.Amount ?? 1;
                         targetObject.SetProperty(intProperty, current);
 
-                        if (player != null)
+                        // Shadowgain 233: the 9000+ range is server-side (ACE's own and this fork's) and the client has
+                        // no definition for it, so never push one to the client.
+                        if (player != null && emote.Stat < 9000)
                             player.Session.Network.EnqueueSend(new GameMessagePrivateUpdatePropertyInt(player, intProperty, current));
                     }
                     break;
