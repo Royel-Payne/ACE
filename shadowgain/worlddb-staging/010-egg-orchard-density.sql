@@ -1,5 +1,5 @@
 -- Shadowgain 234: Egg Orchard density + respawn - EO must out-earn the Matron Hive.
--- MARKER: SELECT (SELECT COUNT(*) FROM ace_world.weenie WHERE class_Id=900234)>0 AND (SELECT COUNT(*) FROM ace_world.landblock_instance WHERE guid=0x7002B000 AND weenie_Class_Id=7932)=1 AND (SELECT COUNT(*) FROM ace_world.landblock_instance WHERE guid=0x700C8000 AND weenie_Class_Id=900234)=1 AND (SELECT COUNT(*) FROM ace_world.landblock_instance WHERE guid=0x70064000 AND weenie_Class_Id=900235)=1 AND (SELECT value FROM ace_world.weenie_properties_int WHERE object_Id=31928 AND type=86)=200 AND (SELECT COUNT(*) FROM ace_world.landblock_instance WHERE landblock IN (0x002B,0x0064,0x00C8) AND (guid & 0xFFF) BETWEEN 0x800 AND 0x8FF)=282;
+-- MARKER: SELECT (SELECT COUNT(*) FROM ace_world.weenie WHERE class_Id=900234)>0 AND (SELECT COUNT(*) FROM ace_world.landblock_instance WHERE guid=0x7002B000 AND weenie_Class_Id=7932)=1 AND (SELECT COUNT(*) FROM ace_world.landblock_instance WHERE guid=0x700C8000 AND weenie_Class_Id=900234)=1 AND (SELECT COUNT(*) FROM ace_world.landblock_instance WHERE guid=0x70064000 AND weenie_Class_Id=900235)=1 AND (SELECT value FROM ace_world.weenie_properties_int WHERE object_Id=31928 AND type=86)=200 AND (SELECT COUNT(*) FROM ace_world.landblock_instance WHERE landblock IN (0x002B,0x0064,0x00C8) AND (guid & 0xFFF) BETWEEN 0x800 AND 0x8FF)=423;
 --
 -- WHY. Black Breath on LIVE, 2026-12-02: EO East at the 1.3x ladder bonus only TIED the Hive (~200-240M XP/h vs 240M),
 -- so EO's base is 25-35% below it. Same level-185 Slasher/Slayer in both; the difference is density. Each EO copy is
@@ -19,11 +19,10 @@
 -- THE KNOBS live in ONE place, the generator profiles below: per landblock, how many extra per spot (init/max) and
 -- the respawn delay in seconds, plus the three portal level gates at the end. Change the VALUES and restart.
 -- 234 TIERS (Chris, 2026-12-02, after his TEST runs): the three copies become a ladder instead of one setting -
---   Egg Orchard 0x002B  STOCK: 159 spots, 240 s (7932), portal level 140 (stock). Only the 1.3x ladder bonus applies.
---   Egg Orchard East    +1 per spot, 180 s, portal level 180  (was +2/120 s on the first TEST pass; Chris: "2x ... bump
---                       the respawn time to 3-4 minutes")
---   Chris, 2026-12-02: "They should ladder.. Egg Orchard should be slower spawn than East, and West the fastest densist,
---   I just didn't think East and West should be too close to each other." 
+--   Egg Orchard 0x002B  +1 per spot, 240 s (stock 7932 clock), portal level 140 (stock)
+--   Egg Orchard East    +2 per spot, 180 s, portal level 180 (own link generator 900235)
+--   Chris, 2026-12-02: "We want All 3 EO's to be better than Hive.. EO ... same spawn time but with a +1 to density ...
+--   EO East is a big bump, +2 with a 3 minute spawn ... West as I just played it.. truly high-end fellowship worthy." 
 --   Egg Orchard West    +3 per spot, 120 s, portal level 200  (fellowship scale; Chris, epic-only gear and no luminance,
 --                       could not clear lower's first room solo: "we really need a fully Leg geared player to test that")
 -- East has its own link generator (900235) so its original spots can respawn on a different clock.
@@ -92,14 +91,14 @@ VALUES
   -- original spots. Template only; spawns the placeholder 3666 like 7932 (stock 240 s).
   (900234, -1,  3666, 120, 1, 1, 1, 4, -1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0),   -- West: 120 s
   (900235, -1,  3666, 180, 1, 1, 1, 4, -1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0),   -- East: 180 s
-  -- Egg Orchard (0x002B): defined but NOT placed (stock tier); kept so a future +1 is a one-line placement change
-  (900241, -1, 31007, 120, 1, 1, 1, 2, -1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0),
-  (900242, -1, 31008, 120, 1, 1, 1, 2, -1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0),
-  (900243, -1, 31005, 120, 1, 1, 1, 2, -1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0),
-  -- Egg Orchard East (0x0064): +1 per spot, 180 s
-  (900244, -1, 31007, 180, 1, 1, 1, 2, -1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0),
-  (900245, -1, 31008, 180, 1, 1, 1, 2, -1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0),
-  (900246, -1, 31005, 180, 1, 1, 1, 2, -1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0),
+  -- Egg Orchard (0x002B): +1 per spot, 240 s (its original spots stay on stock 7932, also 240 s)
+  (900241, -1, 31007, 240, 1, 1, 1, 2, -1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0),
+  (900242, -1, 31008, 240, 1, 1, 1, 2, -1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0),
+  (900243, -1, 31005, 240, 1, 1, 1, 2, -1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0),
+  -- Egg Orchard East (0x0064): +2 per spot, 180 s
+  (900244, -1, 31007, 180, 2, 2, 1, 2, -1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0),
+  (900245, -1, 31008, 180, 2, 2, 1, 2, -1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0),
+  (900246, -1, 31005, 180, 2, 2, 1, 2, -1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0),
   -- Egg Orchard West (0x00C8): +3 per spot
   (900247, -1, 31007, 120, 3, 3, 1, 2, -1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0),
   (900248, -1, 31008, 120, 3, 3, 1, 2, -1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0),
@@ -125,7 +124,7 @@ SELECT i.guid + 0x800,
               +     (CASE i.weenie_Class_Id WHEN 31007 THEN 0 WHEN 31008 THEN 1 ELSE 2 END),
        i.obj_Cell_Id, i.origin_X, i.origin_Y, i.origin_Z, i.angles_W, i.angles_X, i.angles_Y, i.angles_Z, 0
   FROM ace_world.landblock_instance i
- WHERE i.landblock IN (0x0064, 0x00C8)                                  -- 234: plain Egg Orchard stays stock
+ WHERE i.landblock IN (0x002B, 0x0064, 0x00C8)
    AND i.weenie_Class_Id IN (31005, 31007, 31008)
    AND (i.guid & 0xFFF) < 0x800;
 
