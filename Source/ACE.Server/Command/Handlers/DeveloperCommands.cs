@@ -6,10 +6,11 @@ using System.Numerics;
 using System.Runtime;
 using System.Threading.Tasks;
 
-using log4net;
+using Microsoft.Extensions.Logging;
 
 using ACE.Common;
 using ACE.Common.Extensions;
+using ACE.Common.Logging;
 using ACE.Database;
 using ACE.Database.Models.Shard;
 using ACE.Database.Models.World;
@@ -33,7 +34,6 @@ using ACE.Server.Physics.Managers;
 using ACE.Server.WorldObjects;
 using ACE.Server.WorldObjects.Entity;
 
-
 using Position = ACE.Entity.Position;
 using Spell = ACE.Server.Entity.Spell;
 
@@ -41,7 +41,7 @@ namespace ACE.Server.Command.Handlers
 {
     public static class DeveloperCommands
     {
-        private static readonly ILog log = LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
+        private static readonly ILogger log = LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
 
         // TODO: Replace later with a command to spawn a generator at the player's location
         /*
@@ -121,7 +121,7 @@ namespace ACE.Server.Command.Handlers
             "(Shadowgain) Dump every skill's dat attribute formula (primary / secondary) to the server log.")]
         public static void HandleShadowgainSkillAttrs(Session session, params string[] parameters)
         {
-            log.Info("[SG-SKILLATTRS] skill | primary | secondary");
+            log.LogInformation("{Text:l}", "[SG-SKILLATTRS] skill | primary | secondary");
 
             foreach (var skill in SkillHelper.ValidSkills)
             {
@@ -141,7 +141,7 @@ namespace ACE.Server.Command.Handlers
                     ? $"   <- OVERRIDDEN (dat: {datPrimary} / {datSecondary})"
                     : "";
 
-                log.Info($"[SG-SKILLATTRS] {skill} | {primary} | {(secondary == primary ? "(same as primary - not awarded twice)" : secondary.ToString())}{note}");
+                log.LogInformation("{Text:l}", $"[SG-SKILLATTRS] {skill} | {primary} | {(secondary == primary ? "(same as primary - not awarded twice)" : secondary.ToString())}{note}");
             }
 
             CommandHandlerHelper.WriteOutputInfo(session, "Dumped skill attribute formulas to the server log.", ChatMessageType.Broadcast);
@@ -284,7 +284,7 @@ namespace ACE.Server.Command.Handlers
                 {
                     // Same fallback as sg-objdesc: the DATA is the point, so if the disk refuses,
                     // put it somewhere it can still be read rather than losing it.
-                    log.Info($"[SG-APPRAISE] {wo.Name} ({wo.Guid.Full})\n{json}");
+                    log.LogInformation("{Text:l}", $"[SG-APPRAISE] {wo.Name} ({wo.Guid.Full})\n{json}");
                     CommandHandlerHelper.WriteOutputInfo(session,
                         $"Could not write {file} ({ex.Message}) - dumped to the server log instead.",
                         ChatMessageType.Broadcast);
@@ -389,15 +389,15 @@ namespace ACE.Server.Command.Handlers
                 var path = System.IO.Path.Combine(System.Environment.CurrentDirectory, file);
                 System.IO.File.WriteAllText(path, json);
 
-                log.Info($"[SG-OBJDESC] wrote {path} ({json.Length} bytes)");
+                log.LogInformation("{Text:l}", $"[SG-OBJDESC] wrote {path} ({json.Length} bytes)");
                 CommandHandlerHelper.WriteOutputInfo(session, $"Wrote {path}", ChatMessageType.Broadcast);
             }
             catch (Exception ex)
             {
                 // A read-only working directory is a deployment detail, not a reason to lose the
                 // dump - the log is always writable.
-                log.Info($"[SG-OBJDESC] could not write {file} ({ex.Message}); dumping inline:");
-                log.Info($"[SG-OBJDESC] {json}");
+                log.LogInformation("{Text:l}", $"[SG-OBJDESC] could not write {file} ({ex.Message}); dumping inline:");
+                log.LogInformation("{Text:l}", $"[SG-OBJDESC] {json}");
                 CommandHandlerHelper.WriteOutputInfo(session, "Dumped ObjDesc to the server log.", ChatMessageType.Broadcast);
             }
         }
@@ -417,13 +417,13 @@ namespace ACE.Server.Command.Handlers
             var trained = xpTable.TrainedSkillXpList;
             var specialized = xpTable.SpecializedSkillXpList;
 
-            log.Info($"[SG-XPTABLE] trained ranks={trained.Count - 1} max={trained[trained.Count - 1]:N0} | specialized ranks={specialized.Count - 1} max={specialized[specialized.Count - 1]:N0}");
+            log.LogInformation("{Text:l}", $"[SG-XPTABLE] trained ranks={trained.Count - 1} max={trained[trained.Count - 1]:N0} | specialized ranks={specialized.Count - 1} max={specialized[specialized.Count - 1]:N0}");
 
             for (var rank = 0; rank < trained.Count; rank += interval)
             {
                 var stepFrom = rank >= interval ? trained[rank] - trained[rank - interval] : trained[rank];
 
-                log.Info($"[SG-XPTABLE] rank={rank} trainedTotal={trained[rank]:N0} trainedStep={stepFrom:N0}"
+                log.LogInformation("{Text:l}", $"[SG-XPTABLE] rank={rank} trainedTotal={trained[rank]:N0} trainedStep={stepFrom:N0}"
                        + (rank < specialized.Count ? $" specTotal={specialized[rank]:N0}" : ""));
             }
 
@@ -446,8 +446,8 @@ namespace ACE.Server.Command.Handlers
                 var prevStep = (double)table[top] - table[top - 1];
                 ulong prevXp = table[top];
 
-                log.Info($"[SG-XPTABLE] --- {sac}: continuation past rank {top} ---");
-                log.Info($"[SG-XPTABLE] {sac} rank={top} total={table[top]:N0} step={prevStep:N0} (last dat entry)");
+                log.LogInformation("{Text:l}", $"[SG-XPTABLE] --- {sac}: continuation past rank {top} ---");
+                log.LogInformation("{Text:l}", $"[SG-XPTABLE] {sac} rank={top} total={table[top]:N0} step={prevStep:N0} (last dat entry)");
 
                 for (var rank = top + 1; rank <= top + 5; rank++)
                 {
@@ -455,13 +455,13 @@ namespace ACE.Server.Command.Handlers
 
                     if (xp == null)
                     {
-                        log.Info($"[SG-XPTABLE] {sac} rank={rank} UNREACHABLE");
+                        log.LogInformation("{Text:l}", $"[SG-XPTABLE] {sac} rank={rank} UNREACHABLE");
                         break;
                     }
 
                     var step = (double)xp.Value - prevXp;
 
-                    log.Info($"[SG-XPTABLE] {sac} rank={rank} total={xp.Value:N0} step={step:N0} ratio={step / prevStep:F5}"
+                    log.LogInformation("{Text:l}", $"[SG-XPTABLE] {sac} rank={rank} total={xp.Value:N0} step={step:N0} ratio={step / prevStep:F5}"
                            + $" backCheck={Player.CalcSkillRankUncapped(sac, xp.Value)}");
 
                     prevStep = step;
@@ -470,7 +470,7 @@ namespace ACE.Server.Command.Handlers
 
                 // The re-derivation 109b accepted: the old flat-1,000,000 curve handed out 91 extra
                 // trained ranks here (rank 299). The honest curve does not.
-                log.Info($"[SG-XPTABLE] {sac} rank at the old uint ceiling ({uint.MaxValue:N0}) is now {Player.CalcSkillRankUncapped(sac, uint.MaxValue)}");
+                log.LogInformation("{Text:l}", $"[SG-XPTABLE] {sac} rank at the old uint ceiling ({uint.MaxValue:N0}) is now {Player.CalcSkillRankUncapped(sac, uint.MaxValue)}");
             }
 
             CommandHandlerHelper.WriteOutputInfo(session, $"Dumped skill XP table to server log (trained max rank {trained.Count - 1}).", ChatMessageType.Broadcast);
@@ -2587,6 +2587,7 @@ namespace ACE.Server.Command.Handlers
             GfxObjCache.Clear();
             PolygonCache.Clear();
             VertexCache.Clear();
+            CellStructCache.Clear();
 
             CommandHandlerHelper.WriteOutputInfo(session, "Physics caches cleared");
         }
@@ -2628,8 +2629,8 @@ namespace ACE.Server.Command.Handlers
                     {
                         if (value.ObjMaint.RemoveKnownObject(kvp.Value, false))
                         {
-                            if (log.IsDebugEnabled)
-                                log.Debug($"AuditObjectMaint removed 0x{kvp.Value.ID:X8}:{kvp.Value.Name} (IsDestroyed:{kvp.Value.WeenieObj?.WorldObject?.IsDestroyed}, Position:{kvp.Value.Position}) from 0x{value.ID:X8}:{value.Name} (IsDestroyed:{value.WeenieObj?.WorldObject?.IsDestroyed}, Position:{value.Position}) [ObjectTable]");
+                            if (log.IsEnabled(LogLevel.Debug))
+                                log.LogDebug("AuditObjectMaint removed 0x{KvpID:X8}:{KvpName} (IsDestroyed:{WeenieObjIsDestroyed}, Position:{KvpPosition}) from 0x{ValueID:X8}:{ValueName} (IsDestroyed:{WeenieObjIsDestroyed2}, Position:{ValuePosition}) [ObjectTable]", kvp.Value.ID, kvp.Value.Name, kvp.Value.WeenieObj?.WorldObject?.IsDestroyed, kvp.Value.Position, value.ID, value.Name, value.WeenieObj?.WorldObject?.IsDestroyed, value.Position);
                             objectTableErrors++;
                         }
                     }
@@ -2641,8 +2642,8 @@ namespace ACE.Server.Command.Handlers
                     {
                         if (value.ObjMaint.RemoveVisibleObject(kvp.Value, false))
                         {
-                            if (log.IsDebugEnabled)
-                                log.Debug($"AuditObjectMaint removed 0x{kvp.Value.ID:X8}:{kvp.Value.Name} (IsDestroyed:{kvp.Value.WeenieObj?.WorldObject?.IsDestroyed}, Position:{kvp.Value.Position}) from 0x{value.ID:X8}:{value.Name} (IsDestroyed:{value.WeenieObj?.WorldObject?.IsDestroyed}, Position:{value.Position}) [VisibleObjectTable]");
+                            if (log.IsEnabled(LogLevel.Debug))
+                                log.LogDebug("AuditObjectMaint removed 0x{KvpID:X8}:{KvpName} (IsDestroyed:{WeenieObjIsDestroyed}, Position:{KvpPosition}) from 0x{ValueID:X8}:{ValueName} (IsDestroyed:{WeenieObjIsDestroyed2}, Position:{ValuePosition}) [VisibleObjectTable]", kvp.Value.ID, kvp.Value.Name, kvp.Value.WeenieObj?.WorldObject?.IsDestroyed, kvp.Value.Position, value.ID, value.Name, value.WeenieObj?.WorldObject?.IsDestroyed, value.Position);
                             visibleObjectTableErrors++;
                         }
                     }
@@ -2654,8 +2655,8 @@ namespace ACE.Server.Command.Handlers
                     {
                         if (value.ObjMaint.RemoveKnownPlayer(kvp.Value))
                         {
-                            if (log.IsDebugEnabled)
-                                log.Debug($"AuditObjectMaint removed 0x{kvp.Value.ID:X8}:{kvp.Value.Name} (IsDestroyed:{kvp.Value.WeenieObj?.WorldObject?.IsDestroyed}, Position:{kvp.Value.Position}) from 0x{value.ID:X8}:{value.Name} (IsDestroyed:{value.WeenieObj?.WorldObject?.IsDestroyed}, Position:{value.Position}) [VoyeurTable]");
+                            if (log.IsEnabled(LogLevel.Debug))
+                                log.LogDebug("AuditObjectMaint removed 0x{KvpID:X8}:{KvpName} (IsDestroyed:{WeenieObjIsDestroyed}, Position:{KvpPosition}) from 0x{ValueID:X8}:{ValueName} (IsDestroyed:{WeenieObjIsDestroyed2}, Position:{ValuePosition}) [VoyeurTable]", kvp.Value.ID, kvp.Value.Name, kvp.Value.WeenieObj?.WorldObject?.IsDestroyed, kvp.Value.Position, value.ID, value.Name, value.WeenieObj?.WorldObject?.IsDestroyed, value.Position);
                             voyeurTableErrors++;
                         }
                     }
@@ -2664,7 +2665,7 @@ namespace ACE.Server.Command.Handlers
 
             if (session != null)
                 CommandHandlerHelper.WriteOutputInfo(session, $"Physics ObjMaint Audit Completed. Errors - objectTable: {objectTableErrors}, visibleObjectTable: {visibleObjectTableErrors}, voyeurTable: {voyeurTableErrors}");
-            log.Info($"Physics ObjMaint Audit Completed. Errors - objectTable: {objectTableErrors}, visibleObjectTable: {visibleObjectTableErrors}, voyeurTable: {voyeurTableErrors}");
+            log.LogInformation("Physics ObjMaint Audit Completed. Errors - objectTable: {ObjectTableErrors}, visibleObjectTable: {VisibleObjectTableErrors}, voyeurTable: {VoyeurTableErrors}", objectTableErrors, visibleObjectTableErrors, voyeurTableErrors);
         }
 
         [CommandHandler("lootgen", AccessLevel.Developer, CommandHandlerFlag.RequiresWorld, 1, "Generate a piece of loot from the LootGenerationFactory.", "<wcid or classname> <tier>")]
@@ -2737,7 +2738,7 @@ namespace ACE.Server.Command.Handlers
                 if (wo != null)
                     session.Player.TryCreateInInventoryWithNetworking(wo);
                 else
-                    log.Error($"{session.Player.Name}.HandleCILoot: LootGenerationFactory.CreateRandomLootObjects({tier}) returned null");
+                    log.LogError("{Name}.HandleCILoot: LootGenerationFactory.CreateRandomLootObjects({Tier}) returned null", session.Player.Name, tier);
             }
         }
 

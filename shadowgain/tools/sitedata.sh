@@ -381,10 +381,12 @@ if [ "$UP" = true ]; then
   # python one-liner is one layer of quoting away from becoming a REAL newline, which breaks
   # the literal, errors python, and is then swallowed by `|| true` - leaving an empty roster
   # and every character reading offline, silently. It did exactly that. No backslashes here.
+  # 233: the upstream merge moved ACE to Serilog, whose console level is 'INF:' where log4net wrote 'INFO :'.
+  # Both are stripped so this works on either side of the deploy.
   NAMES_JSON=$(printf '%s' "$SS" \
     | grep -aE ' : [0-9]+[[:space:]]*$' \
     | grep -avE 'Total connected Players' \
-    | sed -E 's/^.*INFO : //' \
+    | sed -E 's/^.*(INFO :|INF:) //' \
     | sed -E 's/ : [0-9]+[[:space:]]*$//' \
     | sed -E 's/^[^A-Za-z0-9]+//' \
     | grep -av '^[[:space:]]*$' \

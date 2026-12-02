@@ -3,7 +3,8 @@ using System.Text;
 
 using ACE.Server.Entity;
 
-using log4net;
+using ACE.Common.Logging;
+using Microsoft.Extensions.Logging;
 
 namespace ACE.Server.Managers
 {
@@ -35,10 +36,10 @@ namespace ACE.Server.Managers
         // Separate loggers so log4net.config can route, filter or silence them independently.
         // Both are configured with additivity=false, which keeps this JSON out of ACE_Log.txt
         // and off the console - otherwise every chat line would be duplicated into the main log.
-        private static readonly ILog chatLog = LogManager.GetLogger("Shadowgain.ChatRelay");
-        private static readonly ILog eventLog = LogManager.GetLogger("Shadowgain.Events");
+        private static readonly ILogger chatLog = LogManager.GetLogger("Shadowgain.ChatRelay");
+        private static readonly ILogger eventLog = LogManager.GetLogger("Shadowgain.Events");
 
-        private static readonly ILog log = LogManager.GetLogger(typeof(ShadowgainRelay));
+        private static readonly ILogger log = LogManager.GetLogger(typeof(ShadowgainRelay));
 
         /// <summary>
         /// The relay allowlist: General, Trade, LFG, Roleplay.
@@ -105,13 +106,13 @@ namespace ACE.Server.Managers
                 AppendField(sb, "message", message);
                 sb.Append('}');
 
-                chatLog.Info(sb.ToString());
+                chatLog.LogInformation("{Text:l}", sb.ToString());
             }
             catch (Exception ex)
             {
                 // Never let the relay break chat. Logged at WARN so a persistent failure is
                 // visible in ACE_Log.txt without spamming ERROR on every line.
-                log.Warn($"[SHADOWGAIN-RELAY] chat emit failed: {ex.Message}");
+                log.LogWarning("{Text:l}", $"[SHADOWGAIN-RELAY] chat emit failed: {ex.Message}");
             }
         }
 
@@ -133,11 +134,11 @@ namespace ACE.Server.Managers
                 AppendField(sb, "text", text);
                 sb.Append('}');
 
-                eventLog.Info(sb.ToString());
+                eventLog.LogInformation("{Text:l}", sb.ToString());
             }
             catch (Exception ex)
             {
-                log.Warn($"[SHADOWGAIN-RELAY] bug emit failed: {ex.Message}");
+                log.LogWarning("{Text:l}", $"[SHADOWGAIN-RELAY] bug emit failed: {ex.Message}");
             }
         }
 
@@ -161,11 +162,11 @@ namespace ACE.Server.Managers
                 AppendField(sb, "code", code);
                 sb.Append('}');
 
-                eventLog.Info(sb.ToString());
+                eventLog.LogInformation("{Text:l}", sb.ToString());
             }
             catch (Exception ex)
             {
-                log.Warn($"[SHADOWGAIN-RELAY] verify emit failed: {ex.Message}");
+                log.LogWarning("{Text:l}", $"[SHADOWGAIN-RELAY] verify emit failed: {ex.Message}");
             }
         }
 

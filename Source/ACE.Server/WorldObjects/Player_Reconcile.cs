@@ -1,4 +1,5 @@
-using log4net;
+using ACE.Common.Logging;
+using Microsoft.Extensions.Logging;
 
 using ACE.DatLoader;
 using ACE.Entity.Enum;
@@ -37,7 +38,7 @@ namespace ACE.Server.WorldObjects
 
             if (trained > 0 || demoted > 0 || attrs > 0 || credits > 0 || rebuilt > 0)
             {
-                log.Info($"[SHADOWGAIN 013] {Name} reconciled{(atCreation ? " at creation" : " at login")}: " +
+                log.LogInformation("{Text:l}", $"[SHADOWGAIN 013] {Name} reconciled{(atCreation ? " at creation" : " at login")}: " +
                          $"trained={trained} despecialized={demoted} attributesReset={attrs} creditsCleared={credits} creditsRebuilt={rebuilt}");
             }
         }
@@ -285,7 +286,7 @@ namespace ACE.Server.WorldObjects
                 // outside this accounting (an admin hand-out, a legacy character, an unrecognised
                 // credit-awarding quest). The specializations stand and the debt is forgiven: this
                 // reconcile never takes away something a player is already using.
-                log.Warn($"[SHADOWGAIN 090] {Name} carries {spent} credits of specialization against {earned} earned - " +
+                log.LogWarning("{Text:l}", $"[SHADOWGAIN 090] {Name} carries {spent} credits of specialization against {earned} earned - " +
                          $"clamping available to 0 rather than demoting anything");
 
                 available = 0;
@@ -308,7 +309,7 @@ namespace ACE.Server.WorldObjects
                     new Network.GameMessages.Messages.GameMessagePrivateUpdatePropertyInt(this, PropertyInt.TotalSkillCredits, total));
             }
 
-            log.Info($"[SHADOWGAIN 090] {Name} skill credits rebuilt at level {Level ?? 1}: earned={earned} " +
+            log.LogInformation("{Text:l}", $"[SHADOWGAIN 090] {Name} skill credits rebuilt at level {Level ?? 1}: earned={earned} " +
                      $"spentOnSpec={spent} | available {wasAvailable}->{available}, total {wasTotal}->{total}");
 
             return 1;

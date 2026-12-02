@@ -7,7 +7,8 @@ using ACE.Entity.Enum;
 using ACE.Server.Command;
 using ACE.Server.Network;
 
-using log4net;
+using ACE.Common.Logging;
+using Microsoft.Extensions.Logging;
 
 namespace ACE.Server.Managers
 {
@@ -56,9 +57,9 @@ namespace ACE.Server.Managers
     public static class ShadowgainAudit
     {
         // additivity=false in log4net.config, so this JSON stays out of ACE_Log.txt and the console.
-        private static readonly ILog auditLog = LogManager.GetLogger("Shadowgain.Audit");
+        private static readonly ILogger auditLog = LogManager.GetLogger("Shadowgain.Audit");
 
-        private static readonly ILog log = LogManager.GetLogger(typeof(ShadowgainAudit));
+        private static readonly ILogger log = LogManager.GetLogger(typeof(ShadowgainAudit));
 
         /// <summary>
         /// Commands whose ARGUMENTS must never be written to the trail, and how many leading
@@ -394,11 +395,11 @@ namespace ACE.Server.Managers
                 sb.Append(sudo ? "true" : "false");
                 sb.Append('}');
 
-                auditLog.Info(sb.ToString());
+                auditLog.LogInformation("{Text:l}", sb.ToString());
             }
             catch (Exception ex)
             {
-                log.Warn($"[SHADOWGAIN-AUDIT] command emit failed: {ex.Message}");
+                log.LogWarning("{Text:l}", $"[SHADOWGAIN-AUDIT] command emit failed: {ex.Message}");
             }
         }
 
@@ -430,11 +431,11 @@ namespace ACE.Server.Managers
                 AppendJsonString(sb, MaskAddresses(after));
                 sb.Append('}');
 
-                auditLog.Info(sb.ToString());
+                auditLog.LogInformation("{Text:l}", sb.ToString());
             }
             catch (Exception ex)
             {
-                log.Warn($"[SHADOWGAIN-AUDIT] dial emit failed: {ex.Message}");
+                log.LogWarning("{Text:l}", $"[SHADOWGAIN-AUDIT] dial emit failed: {ex.Message}");
             }
         }
 

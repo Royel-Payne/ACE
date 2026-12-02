@@ -3,7 +3,8 @@ using System.Collections.Generic;
 using System.Net;
 using System.Text;
 
-using log4net;
+using ACE.Common.Logging;
+using Microsoft.Extensions.Logging;
 
 namespace ACE.Server.Managers
 {
@@ -32,7 +33,7 @@ namespace ACE.Server.Managers
     /// </summary>
     public static class ShadowgainMultibox
     {
-        private static readonly ILog log = LogManager.GetLogger(typeof(ShadowgainMultibox));
+        private static readonly ILogger log = LogManager.GetLogger(typeof(ShadowgainMultibox));
 
         private static readonly object cacheLock = new object();
         private static string cachedRaw;
@@ -69,7 +70,7 @@ namespace ACE.Server.Managers
             catch (Exception ex)
             {
                 // Fail open. A broken dial must not become an outage.
-                log.Warn($"[SHADOWGAIN-MULTIBOX] limit lookup failed, allowing connection: {ex.Message}");
+                log.LogWarning("{Text:l}", $"[SHADOWGAIN-MULTIBOX] limit lookup failed, allowing connection: {ex.Message}");
                 return -1;
             }
         }

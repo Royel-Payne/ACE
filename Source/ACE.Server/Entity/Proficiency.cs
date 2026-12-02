@@ -1,6 +1,9 @@
-﻿using System;
-using log4net;
+using System;
+
+using Microsoft.Extensions.Logging;
+
 using ACE.Common;
+using ACE.Common.Logging;
 using ACE.Entity.Enum;
 using ACE.Server.Managers;
 using ACE.Server.WorldObjects;
@@ -10,7 +13,7 @@ namespace ACE.Server.Entity
 {
     public class Proficiency
     {
-        private static readonly ILog log = LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
+        private static readonly ILogger log = LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
 
         /// <summary>
         /// LEGACY (Shadowgain 003): this was the throttle for the old repeat-use gate - a skill could
@@ -68,7 +71,7 @@ namespace ACE.Server.Entity
             if (!AllowsUsageGain(player, opponent))
             {
                 if (debug)
-                    log.Info($"[PROFICIENCY] {player.Name} | {skill.Skill} | BLOCKED=pvp | opponent={opponent?.Name} | difficulty={difficulty}");
+                    log.LogInformation("{Text:l}", $"[PROFICIENCY] {player.Name} | {skill.Skill} | BLOCKED=pvp | opponent={opponent?.Name} | difficulty={difficulty}");
 
                 return;
             }
@@ -77,7 +80,7 @@ namespace ACE.Server.Entity
             if (skill.AdvancementClass < SkillAdvancementClass.Trained)
             {
                 if (debug)
-                    log.Info($"[PROFICIENCY] {player.Name} | {skill.Skill} | BLOCKED=untrained | sac={skill.AdvancementClass} | difficulty={difficulty}");
+                    log.LogInformation("{Text:l}", $"[PROFICIENCY] {player.Name} | {skill.Skill} | BLOCKED=untrained | sac={skill.AdvancementClass} | difficulty={difficulty}");
 
                 return;
             }
@@ -94,7 +97,7 @@ namespace ACE.Server.Entity
             if (timeDiff < 0)
             {
                 // can happen if server clock is rewound back in time
-                log.Warn($"Proficiency.OnSuccessUse({player.Name}, {skill.Skill}, {difficulty}) - timeDiff: {timeDiff}");
+                log.LogWarning("Proficiency.OnSuccessUse({Name}, {Skill}, {Difficulty}) - timeDiff: {TimeDiff}", player.Name, skill.Skill, difficulty, timeDiff);
                 timeDiff = 0;   // no longer fatal: nothing gates on elapsed time any more
             }
 
@@ -336,7 +339,7 @@ namespace ACE.Server.Entity
                 // blindness 109e removed from the line below it.
                 var boundNote = effectiveDifficulty != difficulty ? $" (bounded from {difficulty})" : "";
 
-                log.Info($"[PROFICIENCY] {player.Name} | {skill.Skill} | {(applied ? "AWARD" : "NOOP=maxRank")}" +
+                log.LogInformation("{Text:l}", $"[PROFICIENCY] {player.Name} | {skill.Skill} | {(applied ? "AWARD" : "NOOP=maxRank")}" +
                          $" | difficulty={effectiveDifficulty}{boundNote} vs base={baseValue} ratio={ratio:N3}" +
                          $" | factor={difficultyFactor:N3} mult={multiplier:N2}" +
                          $" | pp={pp}" +
@@ -399,7 +402,7 @@ namespace ACE.Server.Entity
         {
             if (difficulty < 0)
             {
-                log.Error($"Proficiency.OnSuccessUse({player.Name}, {skill.Skill}, {difficulty}) - difficulty cannot be negative");
+                log.LogError("Proficiency.OnSuccessUse({Name}, {Skill}, {Difficulty}) - difficulty cannot be negative", player.Name, skill.Skill, difficulty);
                 return;
             }
             OnSuccessUse(player, skill, (uint)difficulty, opponent: opponent);

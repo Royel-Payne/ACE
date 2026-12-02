@@ -1,4 +1,6 @@
-﻿using System;
+using System;
+
+using Microsoft.Extensions.Logging;
 
 using ACE.DatLoader;
 using ACE.Entity.Enum;
@@ -16,13 +18,13 @@ namespace ACE.Server.WorldObjects
         {
             if (!Attributes.TryGetValue(attribute, out var creatureAttribute))
             {
-                log.Warn($"{Name}.HandleActionRaiseAttribute({attribute}, {amount}) - invalid attribute");
+                log.LogWarning("{Name}.HandleActionRaiseAttribute({Attribute}, {Amount}) - invalid attribute", Name, attribute, amount);
                 return false;
             }
 
             if (amount > AvailableExperience)
             {
-                log.Warn($"{Name}.HandleActionRaiseAttribute({attribute}, {amount}) - amount > AvaiableExperience ({AvailableExperience})");
+                log.LogWarning("{Name}.HandleActionRaiseAttribute({Attribute}, {Amount}) - amount > AvaiableExperience ({AvailableExperience})", Name, attribute, amount, AvailableExperience);
                 return false;
             }
 
@@ -79,7 +81,7 @@ namespace ACE.Server.WorldObjects
             // ensure attribute is not already max rank
             if (creatureAttribute.IsMaxRank)
             {
-                log.Warn($"{Name}.SpendAttributeXp({creatureAttribute.Attribute}, {amount}) - player tried to raise attribute beyond max rank");
+                log.LogWarning("{Name}.SpendAttributeXp({Attribute}, {Amount}) - player tried to raise attribute beyond max rank", Name, creatureAttribute.Attribute, amount);
                 return false;
             }
 
@@ -89,7 +91,7 @@ namespace ACE.Server.WorldObjects
 
             if (amount > amountToEnd)
             {
-                log.Warn($"{Name}.SpendAttributeXp({creatureAttribute.Attribute}, {amount}) - player tried to raise attribute beyond {amountToEnd} experience");
+                log.LogWarning("{Name}.SpendAttributeXp({Attribute}, {Amount}) - player tried to raise attribute beyond {AmountToEnd} experience", Name, creatureAttribute.Attribute, amount, amountToEnd);
                 return false;   // returning error here, instead of setting amount to amountToEnd
             }
 
@@ -97,7 +99,7 @@ namespace ACE.Server.WorldObjects
             // spend xp on attribute
             if (!SpendXP(amount, sendNetworkUpdate))
             {
-                log.Warn($"{Name}.SpendAttributeXp({creatureAttribute.Attribute}, {amount}) - SpendXP failed");
+                log.LogWarning("{Name}.SpendAttributeXp({Attribute}, {Amount}) - SpendXP failed", Name, creatureAttribute.Attribute, amount);
                 return false;
             }
 
@@ -152,7 +154,7 @@ namespace ACE.Server.WorldObjects
             if (atCap && !overcapAllowed)
             {
                 if (debug)
-                    log.Info($"[ATTRIBUTE] {Name} | {attribute} | NOOP=maxRank | difficulty={difficulty}");
+                    log.LogInformation("{Text:l}", $"[ATTRIBUTE] {Name} | {attribute} | NOOP=maxRank | difficulty={difficulty}");
 
                 return false;
             }
@@ -282,7 +284,7 @@ namespace ACE.Server.WorldObjects
                 // Shadowgain 119: show the raw difficulty too when the bound bit - see Proficiency.
                 var boundNote = effectiveDifficulty != difficulty ? $" (bounded from {difficulty})" : "";
 
-                log.Info($"[ATTRIBUTE] {Name} | {attribute} | AWARD{(isSecondary ? "=secondary" : "")}" +
+                log.LogInformation("{Text:l}", $"[ATTRIBUTE] {Name} | {attribute} | AWARD{(isSecondary ? "=secondary" : "")}" +
                          $" | difficulty={effectiveDifficulty}{boundNote} vs base={baseValue} ratio={ratio:N3}" +
                          $" | factor={difficultyFactor:N3} mult={multiplier:N3}" +
                          $" | pp={pp}" +
@@ -446,7 +448,7 @@ namespace ACE.Server.WorldObjects
 
                 if (debug)
                 {
-                    log.Info($"[092] {Name} | {kvp.Key} | questXp={questXp:N0} tier={tierMultiplier:N3}" +
+                    log.LogInformation("{Text:l}", $"[092] {Name} | {kvp.Key} | questXp={questXp:N0} tier={tierMultiplier:N3}" +
                              $" | R={rank} headroom={headroom:N3} step={step:N4} rank" +
                              $" | pp={pp:N0} of {xpToNext:N0} | rank {prevRank}->{creatureAttribute.Ranks}");
                 }
@@ -594,7 +596,7 @@ namespace ACE.Server.WorldObjects
                 ChangesDetected = true;
 
                 if (PropertyManager.GetBool("attribute_debug_logging").Item)
-                    log.Info($"[ATTRIBUTE] {Name} | {vitalType} | VITAL-SYNC | attributeRanks={attributeRanks}/{attributeMaxRanks} -> vitalRanks={target}/{vitalMaxRanks} | newMax={vital.MaxValue}");
+                    log.LogInformation("{Text:l}", $"[ATTRIBUTE] {Name} | {vitalType} | VITAL-SYNC | attributeRanks={attributeRanks}/{attributeMaxRanks} -> vitalRanks={target}/{vitalMaxRanks} | newMax={vital.MaxValue}");
 
                 if (Session != null)
                     Session.Network.EnqueueSend(new GameMessagePrivateUpdateVital(this, vital));

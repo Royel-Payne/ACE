@@ -2,6 +2,8 @@
 using System.Collections.Generic;
 using System.Linq;
 
+using Microsoft.Extensions.Logging;
+
 using ACE.Database;
 using ACE.DatLoader;
 using ACE.Entity.Enum;
@@ -25,13 +27,13 @@ namespace ACE.Server.WorldObjects
 
             if (creatureSkill == null || creatureSkill.AdvancementClass < SkillAdvancementClass.Trained)
             {
-                log.Warn($"{Name}.HandleActionRaiseSkill({skill}, {amount}) - trained or specialized skill not found");
+                log.LogWarning("{Name}.HandleActionRaiseSkill({Skill}, {Amount}) - trained or specialized skill not found", Name, skill, amount);
                 return false;
             }
 
             if (amount > AvailableExperience)
             {
-                log.Warn($"{Name}.HandleActionRaiseSkill({skill}, {amount}) - amount > AvailableExperience ({AvailableExperience})");
+                log.LogWarning("{Name}.HandleActionRaiseSkill({Skill}, {Amount}) - amount > AvailableExperience ({AvailableExperience})", Name, skill, amount, AvailableExperience);
                 return false;
             }
 
@@ -72,14 +74,14 @@ namespace ACE.Server.WorldObjects
             var skillXPTable = GetSkillXPTable(creatureSkill.AdvancementClass);
             if (skillXPTable == null)
             {
-                log.Warn($"{Name}.SpendSkillXp({creatureSkill.Skill}, {amount}) - player tried to raise {creatureSkill.AdvancementClass} skill");
+                log.LogWarning("{Name}.SpendSkillXp({Skill}, {Amount}) - player tried to raise {AdvancementClass} skill", Name, creatureSkill.Skill, amount, creatureSkill.AdvancementClass);
                 return false;
             }
 
             // ensure skill is not already max rank
             if (creatureSkill.IsMaxRank)
             {
-                log.Warn($"{Name}.SpendSkillXp({creatureSkill.Skill}, {amount}) - player tried to raise skill beyond max rank");
+                log.LogWarning("{Name}.SpendSkillXp({Skill}, {Amount}) - player tried to raise skill beyond max rank", Name, creatureSkill.Skill, amount);
                 return false;
             }
 
@@ -97,7 +99,7 @@ namespace ACE.Server.WorldObjects
             // spend xp on skill
             if (!SpendXP(amount, sendNetworkUpdate))
             {
-                log.Warn($"{Name}.SpendSkillXp({creatureSkill.Skill}, {amount}) - SpendXP failed");
+                log.LogWarning("{Name}.SpendSkillXp({Skill}, {Amount}) - SpendXP failed", Name, creatureSkill.Skill, amount);
                 return false;
             }
 
@@ -271,7 +273,7 @@ namespace ACE.Server.WorldObjects
             // get the actual cost to train the skill.
             if (!DatManager.PortalDat.SkillTable.SkillBaseHash.TryGetValue((uint)skill, out var skillBase))
             {
-                log.Warn($"{Name}.HandleActionTrainSkill({skill}, {creditsSpent}) - couldn't find skill base");
+                log.LogWarning("{Name}.HandleActionTrainSkill({Skill}, {CreditsSpent}) - couldn't find skill base", Name, skill, creditsSpent);
                 return false;
             }
 
@@ -284,14 +286,14 @@ namespace ACE.Server.WorldObjects
             var trainingCost = GetTrainingCost(skillBase);
 
             if (creditsSpent != trainingCost)
-                log.Debug($"{Name}.HandleActionTrainSkill({skill}, {creditsSpent}) - client value differs from server cost ({trainingCost}); charging the server value");
+                log.LogDebug("{Text:l}", $"{Name}.HandleActionTrainSkill({skill}, {creditsSpent}) - client value differs from server cost ({trainingCost}); charging the server value");
 
             // affordability is checked against OUR price, after it is known. Checking the client's
             // figure first (as stock ACE does) rejected free training outright, because the client
             // sends the dat's cost while the player may hold 0 credits.
             if (trainingCost > (AvailableSkillCredits ?? 0))
             {
-                log.Warn($"{Name}.HandleActionTrainSkill({skill}) - not enough skill credits ({AvailableSkillCredits}) for cost {trainingCost}");
+                log.LogWarning("{Name}.HandleActionTrainSkill({Skill}) - not enough skill credits ({AvailableSkillCredits}) for cost {TrainingCost}", Name, skill, AvailableSkillCredits, trainingCost);
                 return false;
             }
 
@@ -401,7 +403,7 @@ namespace ACE.Server.WorldObjects
             // get the amount of skill credits required to train this skill
             if (!DatManager.PortalDat.SkillTable.SkillBaseHash.TryGetValue((uint)skill, out var skillBase))
             {
-                log.Error($"{Name}.TrainSkill({skill}) - couldn't find skill base");
+                log.LogError("{Name}.TrainSkill({Skill}) - couldn't find skill base", Name, skill);
                 return false;
             }
 
@@ -466,7 +468,7 @@ namespace ACE.Server.WorldObjects
             // from trained -> specialized
             if (!DatManager.PortalDat.SkillTable.SkillBaseHash.TryGetValue((uint)skill, out var skillBase))
             {
-                log.Error($"{Name}.SpecializeSkill({skill}, {resetSkill}) - couldn't find skill base");
+                log.LogError("{Name}.SpecializeSkill({Skill}, {ResetSkill}) - couldn't find skill base", Name, skill, resetSkill);
                 return false;
             }
 

@@ -5,6 +5,7 @@ using ACE.Entity.Enum.Properties;
 using ACE.Server.Entity;
 using ACE.Server.Managers;
 using ACE.Server.Physics.Common;
+using Microsoft.Extensions.Logging;
 
 namespace ACE.Server.WorldObjects
 {
@@ -66,7 +67,7 @@ namespace ACE.Server.WorldObjects
             AwardAttributeUsageXP(PropertyAttribute.Endurance, difficulty);
 
             if (PropertyManager.GetBool("attribute_debug_logging").Item)
-                log.Info($"[EXERTION] {Name} | stamina spent={spent} -> difficulty={difficulty}");
+                log.LogInformation("{Text:l}", $"[EXERTION] {Name} | stamina spent={spent} -> difficulty={difficulty}");
         }
 
         /// <summary>
@@ -92,7 +93,7 @@ namespace ACE.Server.WorldObjects
                 LastUsageTickPosition = new ACE.Entity.Position(Location);
 
                 if (debug)
-                    log.Info($"[MOVETICK] {Name} | anchor set");
+                    log.LogInformation("{Text:l}", $"[MOVETICK] {Name} | anchor set");
 
                 return;
             }
@@ -112,13 +113,13 @@ namespace ACE.Server.WorldObjects
                 if (UsageTickCellsVisited.Count < cellsNeeded)
                 {
                     if (debug)
-                        log.Info($"[MOVETICK] {Name} | SKIP=indoorCells | {UsageTickCellsVisited.Count}/{cellsNeeded} distinct cells");
+                        log.LogInformation("{Text:l}", $"[MOVETICK] {Name} | SKIP=indoorCells | {UsageTickCellsVisited.Count}/{cellsNeeded} distinct cells");
 
                     return;
                 }
 
                 if (debug)
-                    log.Info($"[MOVETICK] {Name} | AWARD=indoor | {UsageTickCellsVisited.Count} distinct cells");
+                    log.LogInformation("{Text:l}", $"[MOVETICK] {Name} | AWARD=indoor | {UsageTickCellsVisited.Count} distinct cells");
 
                 UsageTickCellsVisited.Clear();
                 LastUsageTickPosition = new ACE.Entity.Position(Location);
@@ -145,7 +146,7 @@ namespace ACE.Server.WorldObjects
                 && (Location.Indoors || LastUsageTickPosition.Indoors))
             {
                 if (debug)
-                    log.Info($"[MOVETICK] {Name} | SKIP=indoorBoundary | re-anchoring, cross-landblock distance is unreliable indoors");
+                    log.LogInformation("{Text:l}", $"[MOVETICK] {Name} | SKIP=indoorBoundary | re-anchoring, cross-landblock distance is unreliable indoors");
 
                 LastUsageTickPosition = new ACE.Entity.Position(Location);
                 return;
@@ -160,7 +161,7 @@ namespace ACE.Server.WorldObjects
             if (distance > maxDistance)
             {
                 if (debug)
-                    log.Info($"[MOVETICK] {Name} | SKIP=teleport | distance={distance:N1} > {maxDistance:N1}");
+                    log.LogInformation("{Text:l}", $"[MOVETICK] {Name} | SKIP=teleport | distance={distance:N1} > {maxDistance:N1}");
 
                 LastUsageTickPosition = new ACE.Entity.Position(Location);
                 return;
@@ -173,13 +174,13 @@ namespace ACE.Server.WorldObjects
             if (distance < minDisplacement)
             {
                 if (debug)
-                    log.Info($"[MOVETICK] {Name} | SKIP=tooClose | distance={distance:N1} < {minDisplacement:N1}");
+                    log.LogInformation("{Text:l}", $"[MOVETICK] {Name} | SKIP=tooClose | distance={distance:N1} < {minDisplacement:N1}");
 
                 return;
             }
 
             if (debug)
-                log.Info($"[MOVETICK] {Name} | AWARD | distance={distance:N1} (min {minDisplacement:N1})");
+                log.LogInformation("{Text:l}", $"[MOVETICK] {Name} | AWARD | distance={distance:N1} (min {minDisplacement:N1})");
 
             LastUsageTickPosition = new ACE.Entity.Position(Location);
 

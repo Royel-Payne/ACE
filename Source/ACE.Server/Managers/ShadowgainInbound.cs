@@ -10,7 +10,8 @@ using ACE.Server.Entity;
 using ACE.Server.Network.Enum;
 using ACE.Server.Network.GameMessages.Messages;
 
-using log4net;
+using ACE.Common.Logging;
+using Microsoft.Extensions.Logging;
 
 namespace ACE.Server.Managers
 {
@@ -43,7 +44,7 @@ namespace ACE.Server.Managers
     /// </summary>
     public static class ShadowgainInbound
     {
-        private static readonly ILog log = LogManager.GetLogger(typeof(ShadowgainInbound));
+        private static readonly ILogger log = LogManager.GetLogger(typeof(ShadowgainInbound));
 
         private const string InboundPath = "/ace/Logs/inbound.jsonl";
 
@@ -147,7 +148,7 @@ namespace ACE.Server.Managers
             {
                 // Never throw into the world loop. A broken inbound feed must degrade to
                 // "no Discord messages", never to a stalled server.
-                log.Warn($"[SHADOWGAIN-INBOUND] tick failed: {ex.Message}");
+                log.LogWarning("{Text:l}", $"[SHADOWGAIN-INBOUND] tick failed: {ex.Message}");
                 lastPoll = DateTime.UtcNow.AddSeconds(5);   // back off rather than spin
             }
         }
@@ -171,7 +172,7 @@ namespace ACE.Server.Managers
             }
             catch (JsonException)
             {
-                log.Warn($"[SHADOWGAIN-INBOUND] unparseable line: {Trunc(line, 120)}");
+                log.LogWarning("{Text:l}", $"[SHADOWGAIN-INBOUND] unparseable line: {Trunc(line, 120)}");
                 return;
             }
 
@@ -197,7 +198,7 @@ namespace ACE.Server.Managers
             var speaker = PlayerManager.FindByName(character);
             if (speaker == null)
             {
-                log.Warn($"[SHADOWGAIN-INBOUND] unknown character '{character}' - dropped");
+                log.LogWarning("{Text:l}", $"[SHADOWGAIN-INBOUND] unknown character '{character}' - dropped");
                 return;
             }
 
@@ -207,7 +208,7 @@ namespace ACE.Server.Managers
             var accountName = speaker.Account?.AccountName;
             if (accountName == null || !accountName.Equals(account, StringComparison.OrdinalIgnoreCase))
             {
-                log.Warn($"[SHADOWGAIN-INBOUND] '{character}' does not belong to account '{account}' - dropped");
+                log.LogWarning("{Text:l}", $"[SHADOWGAIN-INBOUND] '{character}' does not belong to account '{account}' - dropped");
                 return;
             }
 
@@ -276,7 +277,7 @@ namespace ACE.Server.Managers
                 recipient.Session.Network.EnqueueSend(msg);
             }
 
-            log.Info($"[CHAT][Discord] {displayName} says, \"{message}\"");
+            log.LogInformation("{Text:l}", $"[CHAT][Discord] {displayName} says, \"{message}\"");
         }
 
         private static string Get(JsonElement root, string name) =>

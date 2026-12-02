@@ -1,4 +1,7 @@
 using System;
+
+using Microsoft.Extensions.Logging;
+
 using ACE.Entity;
 using ACE.Entity.Enum;
 using ACE.Entity.Enum.Properties;
@@ -135,7 +138,7 @@ namespace ACE.Server.WorldObjects
                     activationTarget.OnActivate(activator);
                 else
                 {
-                    log.Warn($"{Name}.OnActivate({activator.Name}): couldn't find activation target {ActivationTarget:X8}");
+                    log.LogWarning("{Name}.OnActivate({ActivatorName}): couldn't find activation target {ActivationTarget:X8}", Name, activator.Name, ActivationTarget);
                 }
             }
         }
@@ -145,7 +148,7 @@ namespace ACE.Server.WorldObjects
             // empty base - individual WorldObject types should override
 
             var msg = $"{Name}.ActOnUse({activator.Name}) - undefined for wcid {WeenieClassId} type {WeenieType}";
-            log.Error(msg);
+            log.LogError("{Message:l}", msg);
 
             if (activator is Player _player)
                 _player.Session.Network.EnqueueSend(new GameMessageSystemChat(msg, ChatMessageType.Broadcast));
@@ -194,7 +197,7 @@ namespace ACE.Server.WorldObjects
 
             if (activator == null)
             {
-                log.Error($"0x{Guid}:{Name}.CheckUseRequirements() (wcid: {WeenieClassId}): activator is null");
+                log.LogError("0x{Guid}:{Name}.CheckUseRequirements() (wcid: {WeenieClassId}): activator is null", Guid, Name, WeenieClassId);
                 return new ActivationResult(false);
             }
 
@@ -226,6 +229,14 @@ namespace ACE.Server.WorldObjects
                 var skill = activator.ConvertToMoASkill((Skill)ItemSkillLimit.Value);
                 var playerSkill = player.GetCreatureSkill(skill);
 
+                //if (playerSkill.AdvancementClass < SkillAdvancementClass.Trained)
+                //{
+                //    //return new ActivationResult(new GameEventWeenieErrorWithString(player.Session, WeenieErrorWithString.Your_SkillMustBeTrained, playerSkill.Skill.ToSentence()));
+                //    player.Session.Network.EnqueueSend(new GameEventCommunicationTransientString(player.Session, $"You must have {playerSkill.Skill.ToSentence()} trained to use that item's magic"));
+                //    return new ActivationResult(false);
+                //}
+
+                // verify skill level
                 if (playerSkill.Current < ItemSkillLevelLimit.Value)
                     return new ActivationResult(new GameEventWeenieErrorWithString(player.Session, WeenieErrorWithString.Your_IsTooLowToUseItemMagic, playerSkill.Skill.ToSentence()));
 
@@ -298,6 +309,24 @@ namespace ACE.Server.WorldObjects
                 if (UseRequiresSkillLevel != null)
                 {
                     if (playerSkill.Current < UseRequiresSkillLevel.Value)
+                        return new ActivationResult(new GameEventWeenieErrorWithString(player.Session, WeenieErrorWithString.Your_IsTooLowToUseItemMagic, playerSkill.Skill.ToSentence()));
+                }
+            }
+
+            // verify skill specialized
+            // only found on a few items, doesn't show up on ID panel so is effectively a hidden requirement unless noted in ShortDesc/LongDesc string text
+            if (ItemSpecializedOnly != null)
+            {
+                var skill = activator.ConvertToMoASkill((Skill)ItemSpecializedOnly.Value);
+                var playerSkill = player.GetCreatureSkill(skill);
+
+                if (playerSkill.AdvancementClass < SkillAdvancementClass.Specialized)
+                    return new ActivationResult(new GameEventWeenieErrorWithString(player.Session, WeenieErrorWithString.YouMustSpecialize_ToUseItemMagic, playerSkill.Skill.ToSentence()));
+
+                // verify skill level (if this was included)
+                if (ItemSkillLevelLimit != null)
+                {
+                    if (playerSkill.Current < ItemSkillLevelLimit.Value)
                         return new ActivationResult(new GameEventWeenieErrorWithString(player.Session, WeenieErrorWithString.Your_IsTooLowToUseItemMagic, playerSkill.Skill.ToSentence()));
                 }
             }
