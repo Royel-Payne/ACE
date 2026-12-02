@@ -165,6 +165,11 @@ namespace ACE.Server.Entity
 
         public static void RemoveLevel(Player player)
         {
+            // Shadowgain 233: record the skill use-XP being carried across this awakening, so unified progression counts
+            // level from zero again (see PropertyInt64.ShadowgainAwakenedUseXp). Skill XP only: attributes reset here.
+            if (ACE.Server.Command.Handlers.ShadowgainRebalanceCommands.TryGetUseXp(player, out var skillXp, out _))
+                player.SetProperty(PropertyInt64.ShadowgainAwakenedUseXp, skillXp);
+
             player.TotalExperience = 0;
             player.Session.Network.EnqueueSend(new GameMessagePrivateUpdatePropertyInt64(player, PropertyInt64.TotalExperience, player.TotalExperience ?? 0));
 
@@ -361,6 +366,9 @@ namespace ACE.Server.Entity
             //player.UpdateProperty(player, PropertyInt.Enlightenment, enlightenment);
 
             player.Enlightenment += 1;
+
+            // Shadowgain 233: apply the per-awakening attribute bonus now, not at next login.
+            player.NormalizeAttributeStartingValues();
             player.Session.Network.EnqueueSend(new GameMessagePrivateUpdatePropertyInt(player, PropertyInt.Enlightenment, player.Enlightenment));
 
             player.SendMessage("You have become enlightened and view the world with new eyes.", ChatMessageType.Broadcast);

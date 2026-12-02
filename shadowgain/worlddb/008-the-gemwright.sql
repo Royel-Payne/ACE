@@ -17,7 +17,9 @@
 -- Enum values generated from source, never typed: EmoteCategory Refuse=1, Use=7; EmoteType IncrementIntStat=54,
 -- Tell=10; PropertyInt.ShadowgainScintTurnIns=9101.
 --
--- Body cloned from Talira Dain, Archmage (25584): attributes and appearance, not her emotes or outfit (see below).
+-- Body cloned from Qath al-Haddash, Rogue Scholar (32217): a standard Male Gharu'ndim (heritage 2, gender 1, setup
+-- 0x02000001) - attributes and appearance, not his emotes or outfit (see below). The first donor, Talira Dain (25584),
+-- was a spectral body (setup 0x0200004E, no heritage): purple ghost effects, "Human" on appraisal, and no clothes drawn.
 -- SPAWN: guid 0x7C6A907C (next free tail slot in Arwic's static range), Chris's /loc beside Monroe and Marid,
 -- the Stipend Officer and Vendor: 0xC6A9001C [76.073524 93.859978 42.005001].
 --
@@ -44,19 +46,19 @@ INSERT INTO ace_world.weenie (class_Id, class_Name, type)
 VALUES (900233, 'ace900233-serethduskmantle', 10);    -- 10 = WeenieType.Creature
 
 INSERT INTO ace_world.weenie_properties_int (object_Id, type, value)
-  SELECT 900233, type, value FROM ace_world.weenie_properties_int WHERE object_Id = 25584;
+  SELECT 900233, type, value FROM ace_world.weenie_properties_int WHERE object_Id = 32217;
 INSERT INTO ace_world.weenie_properties_bool (object_Id, type, value)
-  SELECT 900233, type, value FROM ace_world.weenie_properties_bool WHERE object_Id = 25584;
+  SELECT 900233, type, value FROM ace_world.weenie_properties_bool WHERE object_Id = 32217;
 INSERT INTO ace_world.weenie_properties_float (object_Id, type, value)
-  SELECT 900233, type, value FROM ace_world.weenie_properties_float WHERE object_Id = 25584;
+  SELECT 900233, type, value FROM ace_world.weenie_properties_float WHERE object_Id = 32217;
 INSERT INTO ace_world.weenie_properties_d_i_d (object_Id, type, value)
-  SELECT 900233, type, value FROM ace_world.weenie_properties_d_i_d WHERE object_Id = 25584;
+  SELECT 900233, type, value FROM ace_world.weenie_properties_d_i_d WHERE object_Id = 32217;
 INSERT INTO ace_world.weenie_properties_attribute (object_Id, type, init_Level, level_From_C_P, c_p_Spent)
   SELECT 900233, type, init_Level, level_From_C_P, c_p_Spent
-    FROM ace_world.weenie_properties_attribute WHERE object_Id = 25584;
+    FROM ace_world.weenie_properties_attribute WHERE object_Id = 32217;
 INSERT INTO ace_world.weenie_properties_attribute_2nd (object_Id, type, init_Level, level_From_C_P, c_p_Spent, current_Level)
   SELECT 900233, type, init_Level, level_From_C_P, c_p_Spent, current_Level
-    FROM ace_world.weenie_properties_attribute_2nd WHERE object_Id = 25584;
+    FROM ace_world.weenie_properties_attribute_2nd WHERE object_Id = 32217;
 
 -- anything vendor-ish the donor might carry
 DELETE FROM ace_world.weenie_properties_d_i_d WHERE object_Id = 900233 AND type = 57;             -- AlternateCurrency

@@ -6,6 +6,7 @@ using ACE.Entity.Enum;
 using ACE.Entity.Enum.Properties;
 using ACE.Entity.Models;
 using ACE.Server.Entity;
+using ACE.Server.Managers;
 
 namespace ACE.Server.WorldObjects.Entity
 {
@@ -282,8 +283,10 @@ namespace ACE.Server.WorldObjects.Entity
             //        break;
             //}
 
+            // Shadowgain 233: per-awakening skill bonus is a dial (retail 1). Chris, 2026-12-01: awakening is the end-game
+            // goal and should be worth wanting - "I WANT people to want these cause they are powerful".
             if (AdvancementClass >= SkillAdvancementClass.Trained && player.Enlightenment != 0)
-                total += (uint)player.Enlightenment;
+                total += (uint)(player.Enlightenment * Math.Max(0, PropertyManager.GetLong("enlightenment_skill_bonus_per").Item));
 
             return total;
         }

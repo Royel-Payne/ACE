@@ -46,5 +46,11 @@ namespace ACE.Entity.Enum.Properties
         // Only written when a skill's true experience EXCEEDS uint.MaxValue; see
         // CreatureSkill.TrueExperienceSpent for why absence is the meaningful default.
         ShadowgainSkillXpBase = 9100,
+
+        // Shadowgain 233: the character's skill use-XP at its most recent awakening (enlightenment). Awakening keeps skills
+        // (179) but resets level, while unified progression derives level from skill + attribute XP - so without this,
+        // sg-unify-levels would recompute an awakened character straight back to near its old level. Level now counts
+        // from here: total = skill XP + attribute XP - this. Absolute, not cumulative: rewritten at every awakening.
+        ShadowgainAwakenedUseXp = 9200,
     }
 }

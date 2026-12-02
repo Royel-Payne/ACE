@@ -6,6 +6,7 @@ using ACE.Entity.Enum;
 using ACE.Entity.Enum.Properties;
 using ACE.Entity.Models;
 using ACE.Server.Entity;
+using ACE.Server.Managers;
 
 namespace ACE.Server.WorldObjects.Entity
 {
@@ -110,7 +111,7 @@ namespace ACE.Server.WorldObjects.Entity
                 var total = StartingValue + Ranks + attr;
 
                 if (creature is Player player && Vital == PropertyAttribute2nd.MaxHealth)
-                    total += (uint)(player.Enlightenment * 2 + player.GetGearMaxHealth());
+                    total += (uint)(player.Enlightenment * Math.Max(0, PropertyManager.GetLong("enlightenment_health_bonus_per").Item) + player.GetGearMaxHealth());
 
                 return total;
             }
@@ -143,7 +144,7 @@ namespace ACE.Server.WorldObjects.Entity
 
                 // it's also possible these were considered "base"
                 if (Vital == PropertyAttribute2nd.MaxHealth)
-                    total += (uint)(player.Enlightenment * 2 + player.GetGearMaxHealth());
+                    total += (uint)(player.Enlightenment * Math.Max(0, PropertyManager.GetLong("enlightenment_health_bonus_per").Item) + player.GetGearMaxHealth());
             }
 
             // apply multiplicative enchantments first

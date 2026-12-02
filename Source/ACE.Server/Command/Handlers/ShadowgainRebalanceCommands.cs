@@ -43,7 +43,18 @@ namespace ACE.Server.Command.Handlers
         /// IPlayer does not expose Biota - Player (WorldObject) and OfflinePlayer each do, separately.
         /// One helper so the DRY RUN and the APPLY pass can never drift in how they compute the total.
         /// </summary>
-        private static bool TryGetUseXp(IPlayer p, out long skillXp, out long attrXp)
+        /// <summary>Shadowgain 233: use-XP recorded at the most recent awakening, or 0 if never awakened.</summary>
+        public static long AwakenedOffset(IPlayer p)
+        {
+            var biota = (p as Player)?.Biota ?? (p as OfflinePlayer)?.Biota;
+
+            if (biota?.PropertiesInt64 != null && biota.PropertiesInt64.TryGetValue(PropertyInt64.ShadowgainAwakenedUseXp, out var offset))
+                return Math.Max(0, offset);
+
+            return 0;
+        }
+
+        public static bool TryGetUseXp(IPlayer p, out long skillXp, out long attrXp)
         {
             skillXp = 0;
             attrXp = 0;
@@ -124,7 +135,8 @@ namespace ACE.Server.Command.Handlers
                 if (!TryGetUseXp(p, out var skillXp, out var attrXp))
                     continue;
 
-                var total = skillXp + attrXp;
+                // 233: level counts from the last awakening (PropertyInt64.ShadowgainAwakenedUseXp).
+                var total = Math.Max(0, skillXp + attrXp - AwakenedOffset(p));
 
                 // Walk the same table CheckForLevelup walks, so the migration and live levelling can
                 // never disagree about what a total is worth.
@@ -180,7 +192,8 @@ namespace ACE.Server.Command.Handlers
                 if (!TryGetUseXp(p, out var skillXp, out var attrXp))
                     continue;
 
-                var total = skillXp + attrXp;
+                // 233: level counts from the last awakening (PropertyInt64.ShadowgainAwakenedUseXp).
+                var total = Math.Max(0, skillXp + attrXp - AwakenedOffset(p));
 
                 var newLevel = 0;
 

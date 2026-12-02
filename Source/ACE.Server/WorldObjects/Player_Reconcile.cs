@@ -5,6 +5,7 @@ using ACE.DatLoader;
 using ACE.Entity.Enum;
 using ACE.Entity.Enum.Properties;
 using ACE.Server.Managers;
+using System;
 
 namespace ACE.Server.WorldObjects
 {
@@ -156,15 +157,16 @@ namespace ACE.Server.WorldObjects
                 return 0;
 
             var reset = 0;
+            var target = AttributeStartingValueTarget();
 
             foreach (var kvp in Attributes)
             {
                 var attribute = kvp.Value;
 
-                if (attribute == null || attribute.StartingValue == AttributeStartingValue)
+                if (attribute == null || attribute.StartingValue == target)
                     continue;
 
-                attribute.StartingValue = AttributeStartingValue;
+                attribute.StartingValue = target;
                 reset++;
 
                 if (Session != null)
@@ -399,5 +401,19 @@ namespace ACE.Server.WorldObjects
         /// AttributeMaxRanks both key off it, and letting it drift would silently change the ceiling.
         /// </summary>
         public const uint AttributeStartingValue = 10;
+
+        /// <summary>
+        /// Shadowgain 233: the starting value this character's attributes normalize to - 10, plus
+        /// enlightenment_attribute_bonus_per for every awakening. Living in StartingValue makes it visible to the client
+        /// (it is part of every attribute update) and impossible to lose to a reset, because this rewrite runs on every
+        /// enter-world. The rank ceiling (AttributeMaxRanks) is still measured from 10, so the bonus lifts the attribute
+        /// PAST the cap - the point: melee power is Strength (damage x (1 + 1.1% per point over 55)), and capped
+        /// attributes left melee nothing to gain at the end game while casters gained skill.
+        /// </summary>
+        public uint AttributeStartingValueTarget()
+        {
+            var per = Math.Max(0, PropertyManager.GetLong("enlightenment_attribute_bonus_per").Item);
+            return AttributeStartingValue + (uint)(Math.Max(0, Enlightenment) * per);
+        }
     }
 }
