@@ -1,0 +1,10 @@
+# worlddb-staging
+
+World-DB files under test on sg-test only. `deploy.sh` syncs `shadowgain/worlddb/` to LIVE wholesale and ACE
+applies every `*.sql` under Content on startup, so a file still being tuned must NOT sit in `worlddb/`.
+
+To test: `scp` the file into sg-test's `~/shadowgain/Content/shadowgain/` and restart `sg-server`.
+To ship: set the final knobs, `git mv` it into `worlddb/`, and deploy per DEPLOY.md.
+
+- `010-egg-orchard-density.sql` (Task 234): TEST runs three densities side by side (EO +1, East +2, West +3 per
+  spot, 120 s respawn). LIVE gets one setting, chosen with Chris.
