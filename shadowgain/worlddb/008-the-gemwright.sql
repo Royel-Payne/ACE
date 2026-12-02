@@ -91,20 +91,22 @@ VALUES
 INSERT INTO ace_world.weenie_properties_emote (object_Id, category, probability, weenie_Class_Id) VALUES
   (900233, 7, 1, NULL),       -- Use
   (900233, 1, 1, 6621),       -- Refuse: Scintillating Gem, 1 per turn-in
-  (900233, 1, 1, 44470),      -- Refuse: Corrupted Essence (Dark Isle), 20 per turn-in
-  (900233, 1, 1, 44469),      -- Refuse: Lesser Corrupted Essence (Dark Isle), 25 per turn-in
-  (900233, 1, 1, 31904);      -- Refuse: Gold Shallows Shredder Fin (Vissidal), 10 per turn-in
+  (900233, 1, 1, 44470),      -- Refuse: Corrupted Essence (Dark Isle), 10 per turn-in
+  (900233, 1, 1, 44469),      -- Refuse: Lesser Corrupted Essence (Dark Isle), 10 per turn-in
+  (900233, 1, 1, 31904);      -- Refuse: Gold Shallows Shredder Fin (Vissidal), 20 per turn-in
+-- 234 (Chris, 2026-12-02): Dark Isle is reached THROUGH flagged Vissidal, so it is the rarer access; both essences are
+-- worth the same, so both take 10. Fins 20. Trophies are banked one at a time (PropertyInt 9102-9104, binary).
 
 INSERT INTO ace_world.weenie_properties_emote_action (emote_Id, `order`, type, delay, extent, message)
   SELECT id, 0, 10, 0, 1, 'A Scintillating Gem holds more than shadow. Bring me one once you have passed level 150 and I will bind what is in it to you, for good. The first ten change you the most; every one after still counts.'
     FROM ace_world.weenie_properties_emote WHERE object_Id = 900233 AND category = 7;
 INSERT INTO ace_world.weenie_properties_emote_action (emote_Id, `order`, type, delay, extent, message)
-  SELECT id, 1, 10, 1, 1, 'I will also take what the Dark Isle and Vissidal leave behind: twenty Corrupted Essences, twenty-five Lesser Corrupted Essences, or ten Gold Shallows Shredder Fins count as one gem.'
+  SELECT id, 1, 10, 1, 1, 'I will also take what the Dark Isle and Vissidal leave behind. Bring them as you find them and I will keep count: ten Corrupted Essences of either kind, or twenty Gold Shallows Shredder Fins, count as one gem.'
     FROM ace_world.weenie_properties_emote WHERE object_Id = 900233 AND category = 7;
 
 INSERT INTO ace_world.weenie_properties_emote_action (emote_Id, `order`, type, delay, extent, stat, weenie_Class_Id, stack_Size)
   SELECT id, 0, 54, 0, 1, 9101, weenie_Class_Id,
-         CASE weenie_Class_Id WHEN 6621 THEN 1 WHEN 44470 THEN 20 WHEN 44469 THEN 25 WHEN 31904 THEN 10 END
+         CASE weenie_Class_Id WHEN 6621 THEN 1 WHEN 44470 THEN 10 WHEN 44469 THEN 10 WHEN 31904 THEN 20 END
     FROM ace_world.weenie_properties_emote WHERE object_Id = 900233 AND category = 1;
 
 -- the spawn
