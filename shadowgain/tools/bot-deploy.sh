@@ -30,6 +30,7 @@ set -euo pipefail
 # Pointing at the repo makes `git log` an honest record of what is running, and makes the
 # md5 check in 113 unnecessary rather than merely habitual.
 SRC="C:/Git Projects/Shadowgain/ACE/shadowgain/bot"
+[ -d "$SRC" ] || SRC="$(cd "$(dirname "$0")/../bot" && pwd)"   # 233: the Linux seat's checkout
 KEY="C:/Users/Chris/.ssh/shadowgain_ed25519"
 [ -f "$KEY" ] || KEY="$HOME/.ssh/shadowgain_root_ed25519"   # 233: the Linux seat's LIVE root key
 HOST="root@137.184.1.44"

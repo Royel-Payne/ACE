@@ -216,8 +216,17 @@ async def run(args):
                 print(f"guild {GUILD_ID} not found", file=sys.stderr)
                 return
 
-            channels = await guild.fetch_channels()
-            text_channels = [c for c in channels if isinstance(c, discord.TextChannel)]
+            # 233: discord.py 2.7.1 raises InvalidData("Unknown channel type 20") from guild.fetch_channels() -
+            # Discord added a channel type it does not model, and one unknown channel fails the WHOLE call, so
+            # no announcement could be posted at all. Read the raw list and only build the text channels (type 0)
+            # this script can post to; the gateway cache usually has them, the REST fetch is the fallback.
+            text_channels = []
+            for data in await client.http.get_all_guild_channels(guild.id):
+                if data.get("type") != 0:
+                    continue
+                ch = client.get_channel(int(data["id"])) or await client.fetch_channel(int(data["id"]))
+                if isinstance(ch, discord.TextChannel):
+                    text_channels.append(ch)
 
             if args.list:
                 print(f"{'channel':<32} {'id':<20} category")
