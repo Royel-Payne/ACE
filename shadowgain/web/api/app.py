@@ -92,7 +92,7 @@ def live_dials() -> dict:
                     cur,
                     "SELECT `key`, value FROM config_properties_boolean "
                     "WHERE `key` IN ('skill_uncap_ranks','attributes_start_at_ten',"
-                    "                'burden_capacity_floor_enabled','show_ammo_buff')",
+                    "                'burden_capacity_floor_enabled','show_ammo_buff','scint_boost_enabled')",
                 )
             }
 
@@ -101,7 +101,19 @@ def live_dials() -> dict:
                 for r in db.fetch_all(
                     cur,
                     "SELECT `key`, value FROM config_properties_long "
-                    "WHERE `key` IN ('attribute_max_value','burden_capacity_floor')",
+                    "WHERE `key` IN ('attribute_max_value','burden_capacity_floor',"
+                    "                'scint_boost_major_count','enlightenment_skill_bonus_per',"
+                    "                'enlightenment_health_bonus_per')",
+                )
+            }
+
+            # 233: the gem-boost rates. Doubles live in config_properties_double.
+            doubles = {
+                r["key"]: float(r["value"])
+                for r in db.fetch_all(
+                    cur,
+                    "SELECT `key`, value FROM config_properties_double "
+                    "WHERE `key` IN ('scint_boost_major_pct','scint_boost_tail_pct')",
                 )
             }
 
@@ -122,6 +134,13 @@ def live_dials() -> dict:
             # examine panel would keep showing unbuffed arrows after the dial was flipped, and
             # nothing would say why. The IN-list above is the part that is easy to forget.
             "show_ammo_buff": bools.get("show_ammo_buff", False),
+            # 233: the end game. Defaults = the C# compiled defaults, used only where the shard has no row.
+            "scint_boost_enabled": bools.get("scint_boost_enabled", False),
+            "scint_boost_major_count": longs.get("scint_boost_major_count", 10),
+            "scint_boost_major_pct": doubles.get("scint_boost_major_pct", 0.10),
+            "scint_boost_tail_pct": doubles.get("scint_boost_tail_pct", 0.01),
+            "enlightenment_skill_bonus_per": longs.get("enlightenment_skill_bonus_per", 1),
+            "enlightenment_health_bonus_per": longs.get("enlightenment_health_bonus_per", 2),
         }
 
     value, _ = _dials_cache.get_or_build("dials", build)

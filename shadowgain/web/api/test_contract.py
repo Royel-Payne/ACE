@@ -287,3 +287,38 @@ def test_a_weapon_reports_its_damage_and_a_robe_does_not():
     robe = items.build_detail({28: 200}, {}, {}, [])      # armour level only
 
     assert not any(line.startswith("Damage") for line in robe["lines"]), robe["lines"]
+
+
+# ---------------------------------------------------------------- 233: the end game
+
+def _endgame_dials(**over):
+    d = {"scint_boost_enabled": True, "scint_boost_major_count": 10, "scint_boost_major_pct": 0.10,
+         "scint_boost_tail_pct": 0.01, "enlightenment_skill_bonus_per": 10, "enlightenment_health_bonus_per": 20}
+    d.update(over)
+    return d
+
+
+def test_scint_boost_matches_the_server_formula():
+    # Player.ScintBoostFor: min(n, 10) x 10% + max(0, n - 10) x 1%
+    for n, want in [(0, 0.0), (1, 0.10), (10, 1.00), (11, 1.01), (35, 1.25)]:
+        got = payload.build_endgame({"ints": {payload.INT_SCINT_TURN_INS: n}}, _endgame_dials())
+        assert got["scintTurnIns"] == n
+        assert abs(got["scintBoost"] - want) < 1e-9, (n, got)
+
+
+def test_scint_boost_reads_zero_while_switched_off_but_keeps_the_count():
+    got = payload.build_endgame({"ints": {payload.INT_SCINT_TURN_INS: 7}}, _endgame_dials(scint_boost_enabled=False))
+    assert got["scintBoost"] == 0.0 and got["scintTurnIns"] == 7
+
+
+def test_awakening_health_bonus_is_mirrored():
+    # CreatureVital adds Enlightenment x enlightenment_health_bonus_per to max health; the sheet must too.
+    raw = {
+        "attributes": [{"type": 2, "init_Level": 10, "level_From_C_P": 161, "c_P_Spent": 0}],
+        "vitals": [{"type": 1, "init_Level": 0, "level_From_C_P": 113, "c_P_Spent": 0, "current_Level": 199}],
+    }
+    plain = next(v for v in payload.build_vitals(raw, []) if v["key"] == "health")
+    woke = next(v for v in payload.build_vitals(dict(raw, ints={payload.INT_ENLIGHTENMENT: 2}), [], _endgame_dials())
+                if v["key"] == "health")
+    assert plain["base"] == 199
+    assert woke["base"] - plain["base"] == 40

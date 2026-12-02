@@ -805,8 +805,25 @@ function renderBanner(c){
     <div class="stat"><span class="n sm">${fmt(c.totalXP)}</span><span class="l">Total XP</span></div>
     <div class="stat xpnext"><span class="n sm">${fmt(c.xpToNextLevel)}</span><span class="l">XP to next</span>
       <div class="lvlbar"${tip(`${fmt(c.xpIntoLevel||0)} of ${fmt((c.xpIntoLevel||0)+(c.xpToNextLevel||0))} into level ${c.level}`)}><i style="width:${levelPct(c)}%"></i></div></div>
+    ${endgameTiles(c)}
     <div class="stat"><span class="n sm onl"><span class="dot ${c.online?'on':''}"></span>${c.online?'Online':'Offline'}</span><span class="l">${c.online?'Now':(c.lastLogin?'Last '+timeAgo(c.lastLogin):'Status')}</span></div>
     ${loc?`<div class="stat"><span class="n sm">${c.location.place}</span><span class="l">Last location</span></div>`:''}`;
+}
+// 233: the end game. The gem boost tile appears from level 150 (when a turn-in becomes possible) or once any gem has
+// been turned in; the awakening tile only after the first awakening. Values come from the backend, computed from the
+// live dials - this page never assumes a rate.
+function endgameTiles(c){
+  const e=c.endgame; if(!e) return '';
+  let h='';
+  if((e.scintTurnIns||0)>0 || (c.level||0)>=150){
+    const pct=Math.round((e.scintBoost||0)*100);
+    const n=e.scintTurnIns||0, maj=e.scintMajorCount||10;
+    const tipText=n===0 ? 'Hand a Scintillating Gem to Sereth Duskmantle in Arwic'
+      : `${n} Scintillating Gem${n===1?'':'s'} turned in (${Math.min(n,maj)} of ${maj} at the major rate)`;
+    h+=`<div class="stat"${tip(tipText)}><span class="n sm">+${pct}%</span><span class="l">Gem boost</span></div>`;
+  }
+  if((e.awakenings||0)>0) h+=`<div class="stat"><span class="n">${e.awakenings}</span><span class="l">Awakened</span></div>`;
+  return h;
 }
 // ATTRIBUTES SHOW THE VALUE, NOT THE RANK. Chris, 2026-08-14: "players don't care about the
 // bookkeeping." Strength 220 is the number on the in-game panel and the number `@mystats` prints

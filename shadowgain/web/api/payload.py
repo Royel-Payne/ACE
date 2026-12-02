@@ -117,6 +117,9 @@ INT_CURRENT_WIELDED_LOCATION = 10
 INT_VALID_LOCATIONS = 9
 INT_ITEM_TYPE = 1
 INT_CHARACTER_TITLE_ID = 261
+# 233: awakenings (retail Enlightenment) and Scintillating Gem turn-ins (this fork's PropertyInt 9101).
+INT_ENLIGHTENMENT = 390
+INT_SCINT_TURN_INS = 9101
 
 INT64_TOTAL_EXPERIENCE = 1
 INT64_AVAILABLE_EXPERIENCE = 2
@@ -347,7 +350,7 @@ def build_attributes(raw: dict, dials: dict, ench: list[dict]) -> list[dict]:
     return out
 
 
-def build_vitals(raw: dict, ench: list[dict]) -> list[dict]:
+def build_vitals(raw: dict, ench: list[dict], dials: dict | None = None) -> list[dict]:
     """The three vitals.
 
     004 holds these at the same fraction of their ceiling as the attribute that governs them —
@@ -373,15 +376,21 @@ def build_vitals(raw: dict, ench: list[dict]) -> list[dict]:
 
         formula = formulas.get(formula_key, {})
 
+        # 233: max health per awakening, as CreatureVital adds it (Health only).
+        awaken = 0
+        if key == "health":
+            awaken = ((raw.get("ints") or {}).get(INT_ENLIGHTENMENT, 0) or 0) * int((dials or {}).get("enlightenment_health_bonus_per", 2))
+
         base = (
             (row["init_Level"] or 0)
             + (row["level_From_C_P"] or 0)
             + curves.apply_formula(formula, bases)
+            + awaken
         )
 
         buffed_max = enchantments.vital_current_max(
             (row["init_Level"] or 0) + (row["level_From_C_P"] or 0)
-            + curves.apply_formula(formula, currents),
+            + curves.apply_formula(formula, currents) + awaken,
             ench, vital_id,
         )
 
@@ -431,7 +440,7 @@ def build_vitals(raw: dict, ench: list[dict]) -> list[dict]:
     return out
 
 
-def build_skills(raw: dict, ench: list[dict]) -> list[dict]:
+def build_skills(raw: dict, ench: list[dict], dials: dict | None = None) -> list[dict]:
     """Every skill the character has a row for, grouped the way the in-game panel groups them.
 
     The four groups are the whole point of this tab (Task.md 123):
@@ -446,6 +455,7 @@ def build_skills(raw: dict, ench: list[dict]) -> list[dict]:
     bases = _attribute_bases(raw["attributes"])
     currents = _attribute_currents(raw["attributes"], ench)
     int64s = raw["int64s"]
+    awakening_skill = ((raw.get("ints") or {}).get(INT_ENLIGHTENMENT, 0) or 0) * int((dials or {}).get("enlightenment_skill_bonus_per", 1))
 
     out = []
 
@@ -528,6 +538,12 @@ def build_skills(raw: dict, ench: list[dict]) -> list[dict]:
             # The buffed figure feeds the formula BUFFED attributes, then applies the skill's own
             # enchantments on top - CreatureSkill.Current in that order.
             buffed += curves.apply_formula(meta.get("formula", {}), currents)
+
+        # 233: the per-awakening skill bonus, on trained skills, inside Base (before enchantments) exactly as
+        # CreatureSkill.Base adds it. Was never mirrored here; harmless at retail's +1, wrong by 50 at +10 x 5.
+        if sac >= curves.SAC_TRAINED and awakening_skill:
+            base += awakening_skill
+            buffed += awakening_skill
 
         buffed = enchantments.skill_current(buffed, ench, skill_id)
 
@@ -1045,6 +1061,27 @@ def _pk_status(value: int | None) -> str | None:
     return curves.enum_label("playerKillerStatus", value)
 
 
+def build_endgame(raw: dict, dials: dict) -> dict:
+    """233: the end-game numbers a player needs to see - gem turn-ins, the boost they buy, awakenings.
+
+    The boost is computed from the LIVE dials, the same formula as Player.ScintBoostFor:
+    min(n, major_count) x major_pct + max(0, n - major_count) x tail_pct, and 0 while scint_boost_enabled is off.
+    """
+    ints = raw["ints"]
+    turn_ins = ints.get(INT_SCINT_TURN_INS, 0) or 0
+    major_count = int(dials.get("scint_boost_major_count", 10))
+    boost = 0.0
+    if dials.get("scint_boost_enabled", False) and turn_ins > 0:
+        boost = (min(turn_ins, major_count) * float(dials.get("scint_boost_major_pct", 0.10))
+                 + max(0, turn_ins - major_count) * float(dials.get("scint_boost_tail_pct", 0.01)))
+    return {
+        "scintTurnIns": turn_ins,
+        "scintMajorCount": major_count,
+        "scintBoost": round(max(0.0, boost), 4),
+        "awakenings": ints.get(INT_ENLIGHTENMENT, 0) or 0,
+    }
+
+
 def _identity(raw: dict) -> dict:
     char = raw["char"]
     ints = raw["ints"]
@@ -1069,7 +1106,7 @@ def build_public(raw: dict, dials: dict) -> dict:
     """
     identity = _identity(raw)
     ench = raw.get("enchantments") or []
-    skills = build_skills(raw, ench)
+    skills = build_skills(raw, ench, dials)
     titles = build_titles(raw)
 
     total_xp = identity["totalXP"]
@@ -1129,7 +1166,7 @@ def build_private(cur, raw: dict, dials: dict, now: float) -> dict:
     char = raw["char"]
 
     ench = raw.get("enchantments") or []
-    skills = build_skills(raw, ench)
+    skills = build_skills(raw, ench, dials)
     titles = build_titles(raw)
 
     total_xp = identity["totalXP"]
@@ -1137,6 +1174,7 @@ def build_private(cur, raw: dict, dials: dict, now: float) -> dict:
 
     return {
         **identity,
+        "endgame": build_endgame(raw, dials),
         "title": next((t["name"] for t in titles if t["active"]), None),
         "xpToNextLevel": to_next_level,
         # 141: the in-game panels show a LEVEL progress bar above both stat tabs, so the portal
@@ -1152,7 +1190,7 @@ def build_private(cur, raw: dict, dials: dict, now: float) -> dict:
         "online": False,
         "location": build_location(raw),
         "attributes": build_attributes(raw, dials, ench),
-        "vitals": build_vitals(raw, ench),
+        "vitals": build_vitals(raw, ench, dials),
         "skills": skills,
         "skillCredits": build_skill_credits(raw, skills),
         "titles": titles,
