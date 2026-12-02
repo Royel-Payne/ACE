@@ -73,12 +73,15 @@ INSERT INTO ace_world.weenie_properties_string (object_Id, type, value) VALUES
 -- the clone (TEST 2026-12-02: he stood in his smallclothes holding only the stone). Chris's call, "as a mean JOKE": the
 -- man who takes your Scintillating Gems wears what they used to buy, in its ORIGINAL pre-nerf cut (6600/6606, base
 -- AL 190; the patched "new" versions are 7658/7689 at 150), with gold plate hands and feet and an old purple Olthoi
--- helm. Palettes from ACE's PaletteTemplate enum, computed, not typed: LightGoldMetal = 34, Purple = 13.
+-- helm. Palettes from ACE's PaletteTemplate enum, computed, not typed: LightGoldMetal = 34, Purple = 13. The suit's rows
+-- carry the items' OWN palettes (coat 21/0.3, leggings 18/0.3): palette 0 in a create-list row overrides the item's default
+-- and drew it in Neo-GSA colours. 6600/6606 are the true pre-patch pieces - no wield requirement; 14831-14834 and
+-- 14839-14842 are Neo-GSA (level 30 required).
 INSERT INTO ace_world.weenie_properties_create_list
   (object_Id, destination_Type, weenie_Class_Id, stack_Size, palette, shade, try_To_Bond)
 VALUES
-  (900233, 2,  6600, 1,  0, 0,   0),    -- Greater Amuli Shadow Coat (original)
-  (900233, 2,  6606, 1,  0, 0,   0),    -- Greater Amuli Shadow Leggings (original)
+  (900233, 2,  6600, 1, 21, 0.3, 0),    -- Greater Amuli Shadow Coat (original), its own gold palette
+  (900233, 2,  6606, 1, 18, 0.3, 0),    -- Greater Amuli Shadow Leggings (original), its own palette
   (900233, 2,    57, 1, 34, 0.5, 0),    -- Platemail Gauntlets, gold
   (900233, 2,   107, 1, 34, 0.5, 0),    -- Sollerets, gold
   (900233, 2,  3715, 1, 13, 0.5, 0),    -- Olthoi Helm (old helmolthoi), purple
