@@ -810,7 +810,7 @@ function renderBanner(c){
     ${loc?`<div class="stat"><span class="n sm">${c.location.place}</span><span class="l">Last location</span></div>`:''}`;
 }
 // 233: the end game. The gem boost tile appears from level 150 (when a turn-in becomes possible) or once any gem has
-// been turned in; the awakening tile only after the first awakening. Values come from the backend, computed from the
+// been turned in; the Enlightenment tile only after the first Enlightenment. Values come from the backend, computed from the
 // live dials - this page never assumes a rate.
 function endgameTiles(c){
   const e=c.endgame; if(!e) return '';
@@ -822,7 +822,7 @@ function endgameTiles(c){
       : `${n} Scintillating Gem${n===1?'':'s'} turned in (${Math.min(n,maj)} of ${maj} at the major rate)`;
     h+=`<div class="stat"${tip(tipText)}><span class="n sm">+${pct}%</span><span class="l">Gem boost</span></div>`;
   }
-  if((e.awakenings||0)>0) h+=`<div class="stat"><span class="n">${e.awakenings}</span><span class="l">Awakened</span></div>`;
+  if((e.awakenings||0)>0) h+=`<div class="stat"><span class="n">${e.awakenings}</span><span class="l">Enlightenment</span></div>`;
   return h;
 }
 // ATTRIBUTES SHOW THE VALUE, NOT THE RANK. Chris, 2026-08-14: "players don't care about the
