@@ -1,4 +1,5 @@
 -- Shadowgain 213: the TIER 2 Armor Set Extraction Tool - any coverage onto any coverage.
+-- MARKER: SELECT COUNT(*)>0 FROM ace_world.weenie WHERE class_Id=900213;
 --
 -- Ships in the FIRST commit of the feature, deliberately. 209's tool weenie was typed in by hand on TEST
 -- and had no migration until the morning it deployed, which is how it came within one step of going to

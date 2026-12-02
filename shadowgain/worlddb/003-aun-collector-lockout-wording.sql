@@ -1,4 +1,5 @@
 -- Shadowgain 210: the Aun collectors stop promising a week for a one-hour lockout.
+-- MARKER: SELECT COUNT(*)>0 FROM ace_world.weenie_properties_emote_action ea JOIN ace_world.weenie_properties_emote em ON em.id=ea.emote_Id WHERE em.object_Id=29859 AND ea.message LIKE '%Please return to me later%';
 --
 -- THE BUG IS THE TEXT, NOT THE TIMER. `craft_quest_lockout_seconds` is 3600 on both worlds and is
 -- enforced correctly: QuestManager replaces the quest's own stored MinDelta outright -

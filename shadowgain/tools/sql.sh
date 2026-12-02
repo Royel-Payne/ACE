@@ -25,6 +25,9 @@ set -euo pipefail
 
 LIVE_KEY="C:/Users/Chris/.ssh/shadowgain_ed25519"; LIVE_HOST="root@137.184.1.44";      LIVE_DB="ace-db"
 TEST_KEY="C:/Users/Chris/.ssh/sgtest_ed25519";     TEST_HOST="chris@192.168.20.20";    TEST_DB="sg-db"
+# Linux seat (233): the Windows key paths don't exist there. Its root key for LIVE and its own key on sg-test.
+[ -f "$LIVE_KEY" ] || LIVE_KEY="$HOME/.ssh/shadowgain_root_ed25519"
+[ -f "$TEST_KEY" ] || TEST_KEY="$HOME/.ssh/id_ed25519"
 
 TARGET=live; RW=0; FILE=""; DB=""; SQL=""
 while [ $# -gt 0 ]; do

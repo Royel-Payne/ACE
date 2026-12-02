@@ -1,4 +1,5 @@
 -- Shadowgain 224 (feature C): The Fence, the black-market vendor selling the mansion portal
+-- MARKER: SELECT (SELECT COUNT(*) FROM ace_world.weenie WHERE class_Id=900220)>0 AND (SELECT COUNT(*) FROM ace_world.landblock_instance WHERE guid=0x7C6A907B)>0;
 -- devices for MMD, hiding in an Arwic basement.
 --
 -- WHY A VENDOR AT ALL: a tiny server cannot field the King's 1-6 / group content these devices

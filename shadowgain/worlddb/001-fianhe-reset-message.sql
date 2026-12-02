@@ -1,4 +1,5 @@
 -- Shadowgain 107: Fianhe tells the truth about what a skill reset does here.
+-- MARKER: SELECT COUNT(*)>0 FROM ace_world.weenie_properties_emote_action ea JOIN ace_world.weenie_properties_emote em ON em.id=ea.emote_Id WHERE em.object_Id=43941 AND ea.message LIKE 'All of your skills have been set aside%';
 --
 -- Stock retail text is "All of your skills have been reset." On this world that sentence is
 -- false, and false in the most alarming direction: it says DESTROYED when the truth is FROZEN

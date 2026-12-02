@@ -1,4 +1,5 @@
 -- Shadowgain 209: the Armor Set Extraction Tool weenie, and its place on the four tailors.
+-- MARKER: SELECT COUNT(*)>0 FROM ace_world.weenie WHERE class_Id=900209;
 --
 -- WITHOUT THIS FILE, 209 DEPLOYS DEAD. The code, the recipe hook and the dial all ship in the
 -- binary, but wcid 900209 exists only where somebody typed it in by hand - which was TEST. On LIVE

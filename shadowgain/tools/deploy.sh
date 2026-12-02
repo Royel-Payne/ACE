@@ -24,6 +24,9 @@ SG_TOOL_HONORS_ENV=1 . "$(dirname "${BASH_SOURCE[0]}")/_isolation-guard.sh"   # 
 set -euo pipefail
 
 REPO="C:/Git Projects/Shadowgain/ACE"
+TOOLS_DIR="$(cd "$(dirname "$0")" && pwd)"   # 233: absolute, captured before the script cd's into $REPO
+# 233: the Linux seat checks the fork out elsewhere. Fall back to the repo this script lives in.
+[ -d "$REPO" ] || REPO="$(cd "$(dirname "$0")/../.." && pwd)"
 
 # TARGET. Defaults are LIVE, so every existing invocation behaves exactly as before.
 #
@@ -45,6 +48,9 @@ REPO="C:/Git Projects/Shadowgain/ACE"
 #     SG_SHUTDOWN_SECS=15 \
 #       ./deploy.sh --restart-only
 KEY="${SG_KEY:-C:/Users/Chris/.ssh/shadowgain_ed25519}"
+[ -f "$KEY" ] || KEY="$HOME/.ssh/shadowgain_root_ed25519"     # 233: the Linux seat's LIVE root key
+# 233: extra args for worlddb-check.sh after the start. LIVE needs none; a TEST rehearsal passes --test.
+WORLDDB_CHECK_ARGS="${SG_WORLDDB_CHECK_ARGS:-}"
 HOST="${SG_HOST:-root@137.184.1.44}"
 CONTAINER="${SG_CONTAINER:-ace-server}"          # docker ps / docker logs
 SERVICE="${SG_SERVICE:-ace-server}"              # docker compose <service>
@@ -236,10 +242,37 @@ $SSH "$HOST" "
 # On LIVE the assumption has held only because --stage always changes the image first.
 SWAP_SINCE=$($SSH "$HOST" 'date -u +%Y-%m-%dT%H:%M:%S')
 
+# 233: WORLD-DB CUSTOMIZATIONS RIDE IN THE CONTENT FOLDER, SO EVERY STARTUP RE-APPLIES THEM.
+#
+# Config.js has Offline.AutoUpdateWorldDatabase on: at startup ACE imports any newer ACE-World-16PY-Patches
+# release OVER ace_world. On 2026-10-22 (226) that imported v0.9.296 and silently erased every shadowgain/worlddb
+# migration on LIVE and TEST for six weeks. AutoApplyWorldCustomizations (also on) runs every *.sql under
+# /ace/Content (bind-mounted from $COMPOSE_DIR/Content) on EVERY startup, AFTER the update check, so the
+# migrations live there now. This copy keeps that folder identical to the repo's worlddb/, removals included.
+# Rehearsed on TEST 2026-12-02: a forced re-import of v0.9.296 came back with all seven present.
+echo "==> droplet: sync shadowgain/worlddb -> $COMPOSE_DIR/Content/shadowgain"
+tar czf - -C "$REPO/shadowgain/worlddb" . | $SSH "$HOST" "set -e
+  D=$COMPOSE_DIR/Content/shadowgain
+  mkdir -p \$D && find \$D -maxdepth 1 -name '*.sql' -delete && tar xzf - -C \$D && ls \$D | wc -l | sed 's/^/    files: /'"
+
 echo "==> droplet: swap container to the staged image"
 $SSH "$HOST" "cd $COMPOSE_DIR && \
   docker compose $COMPOSE_FILES stop -t 45 $SERVICE >/dev/null 2>&1 && \
   docker compose $COMPOSE_FILES up -d 2>&1 | tail -3"
+
+# 233: the alarm. Every worlddb migration carries a "-- MARKER:" query; worlddb-check.sh runs them all.
+worlddb_check() {
+  if $SSH "$HOST" "docker logs --since '$SWAP_SINCE' $CONTAINER 2>&1 | grep -qF -- '-- Update Required!'" 2>/dev/null; then   # not '-- No Update Required!' 
+    echo "==> NOTE: ACE imported a new world-DB release during this start (upstream ACE-World-16PY-Patches)"
+  fi
+  echo "==> worlddb-check"
+  # `if` keeps set -e from killing the script on a failed check; pipefail makes the pipeline report the check's status.
+  if bash "$TOOLS_DIR/worlddb-check.sh" $WORLDDB_CHECK_ARGS | sed 's/^/    /'; then
+    return 0
+  fi
+  echo "!! WORLD-DB CUSTOMIZATIONS ARE NOT ALL PRESENT - see above. The world is up; fix before 'world open'."
+  return 1
+}
 
 echo "==> waiting for the world to come up"
 # TWO OUTCOMES ARE BOTH SUCCESS, and treating only one as success was a real bug.
@@ -263,7 +296,9 @@ echo "==> waiting for the world to come up"
 #
 # The open-world path logs "...currently Closed and will open automatically..." first, so match the
 # END STATE, not that phrase.
-for i in $(seq 1 15); do
+# 233: 60 x 10s = 10 minutes, was 15 x 10s. A startup that imports a new world release takes minutes, not
+# seconds (3.5 min on TEST 2026-12-02), and the old 150s budget would have called that healthy start a failure.
+for i in $(seq 1 60); do
   # Grep the WHOLE log, not a tail. `docker compose up -d` recreates the container, so its
   # log starts empty - if the marker is present at all, it was produced by THIS run.
   #
@@ -273,7 +308,8 @@ for i in $(seq 1 15); do
   if $SSH "$HOST" "docker logs --since '$SWAP_SINCE' $CONTAINER 2>&1 | grep -qi 'World is now open'" 2>/dev/null; then
     echo "==> WORLD OPEN"
     $SSH "$HOST" "cd $COMPOSE_DIR && docker compose ps --format \"{{.Name}}\t{{.Status}}\""
-    exit 0
+    worlddb_check
+    exit $?
   fi
   if $SSH "$HOST" "docker logs --since '$SWAP_SINCE' $CONTAINER 2>&1 | grep -qi 'use command: world open'" 2>/dev/null; then
     echo "==> WORLD UP, AND DELIBERATELY CLOSED (world_closed is set)"
@@ -283,11 +319,12 @@ for i in $(seq 1 15); do
     echo "        ./console.sh -q \"resyncproperties\""
     echo "        ./console.sh -q \"world open\""
     $SSH "$HOST" "cd $COMPOSE_DIR && docker compose ps --format \"{{.Name}}\t{{.Status}}\""
-    exit 0
+    worlddb_check
+    exit $?
   fi
   sleep 10
 done
 
-echo "!! world neither opened nor reported itself closed within 150s"
+echo "!! world neither opened nor reported itself closed within 600s"
 echo "!! this one IS a failure - check: docker logs $CONTAINER"
 exit 1

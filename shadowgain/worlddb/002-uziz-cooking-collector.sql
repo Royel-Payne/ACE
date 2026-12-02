@@ -1,4 +1,5 @@
 -- Shadowgain 175: put the Gharu'ndim TIER-2 cooking collector in Uziz, where it belongs.
+-- MARKER: SELECT COUNT(*)>0 FROM ace_world.landblock_instance WHERE weenie_Class_Id=28186 AND (obj_Cell_Id>>16)=0xA25F;
 --
 -- THE BUG. Of the 27 Crafting Experience Task collectors, 26 are spawned. `collectorcookingghalow`
 -- (wcid 28186, the 10,000-xp Gharu'ndim cooking task, wants a Spiced Apple Pie) has no

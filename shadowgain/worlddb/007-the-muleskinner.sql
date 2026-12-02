@@ -1,4 +1,5 @@
 -- Shadowgain 224 (feature A): The Muleskinner, the dialog NPC offering the permanent mule
+-- MARKER: SELECT (SELECT COUNT(*) FROM ace_world.weenie WHERE class_Id=900221)>0 AND (SELECT COUNT(*) FROM ace_world.landblock_instance WHERE guid=0x7C6A907A)>0;
 -- conversion, standing in Arwic.
 --
 -- NOT A SHOP. Chris's decision 2026-09-05: the conversion is FREE and item-less - "no item in
