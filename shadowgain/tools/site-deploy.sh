@@ -19,6 +19,7 @@
 set -euo pipefail
 
 SRC="C:/Games/Claude AC/Shadowgain/landing"
+[ -d "$SRC" ] || SRC="${SG_LANDING:-$(cd "$(dirname "$0")/../../.." && pwd)/project/landing}"   # 233: the Linux seat's project checkout
 KEY="C:/Users/Chris/.ssh/shadowgain_ed25519"
 [ -f "$KEY" ] || KEY="$HOME/.ssh/shadowgain_root_ed25519"   # 233: the Linux seat's LIVE root key
 HOST="root@137.184.1.44"

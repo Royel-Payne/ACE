@@ -47,6 +47,12 @@ GRANT SELECT ON ace_shard.biota_properties_int               TO 'sgweb'@'%';
 GRANT SELECT ON ace_shard.biota_properties_int64             TO 'sgweb'@'%';
 GRANT SELECT ON ace_shard.biota_properties_bool              TO 'sgweb'@'%';
 GRANT SELECT ON ace_shard.biota_properties_float             TO 'sgweb'@'%';
+-- The server settings the sheet's maths reads (live_dials in app.py). One table per type, each its own grant: 233 began
+-- reading config_properties_double for the gem-boost rates, and the missing grant 500'd every private character page
+-- on LIVE until it was added by hand (2026-12-02). boolean and long had been granted by hand too, and were never here.
+GRANT SELECT ON ace_shard.config_properties_boolean          TO 'sgweb'@'%';
+GRANT SELECT ON ace_shard.config_properties_long             TO 'sgweb'@'%';
+GRANT SELECT ON ace_shard.config_properties_double           TO 'sgweb'@'%';
 GRANT SELECT ON ace_shard.biota_properties_string            TO 'sgweb'@'%';
 GRANT SELECT ON ace_shard.biota_properties_attribute         TO 'sgweb'@'%';
 GRANT SELECT ON ace_shard.biota_properties_attribute_2nd     TO 'sgweb'@'%';
