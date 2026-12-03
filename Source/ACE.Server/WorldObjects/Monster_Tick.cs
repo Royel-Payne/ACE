@@ -2,6 +2,7 @@ using System;
 using System.Diagnostics;
 
 using ACE.Entity.Enum;
+using ACE.Server.Managers;
 
 namespace ACE.Server.WorldObjects
 {
@@ -47,6 +48,14 @@ namespace ACE.Server.WorldObjects
             if (IsDead) return;
 
             if (EmoteManager.IsBusy) return;
+
+            // Shadowgain 234: a pending restart is close - drop any player (or player's combat pet) as a target and
+            // stand down. A player who keeps attacking re-alerts us through the damage path; the next tick drops it again.
+            if ((AttackTarget is Player || AttackTarget is CombatPet) && this is not CombatPet && ServerManager.ShutdownPacifyActive)
+            {
+                Sleep();
+                return;
+            }
 
             HandleFindTarget();
 

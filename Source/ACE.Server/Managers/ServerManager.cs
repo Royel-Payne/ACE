@@ -47,6 +47,22 @@ namespace ACE.Server.Managers
         public static DateTime ShutdownTime { get; private set; } = DateTime.MinValue;
 
         /// <summary>
+        /// Shadowgain 234: true once a pending shutdown is within shutdown_pacify_seconds of its end. Monsters then stop
+        /// fighting players and their combat pets, so an unattended (VTank) character is not beaten on during the
+        /// countdown's tail and the log-off itself, where ACE cuts a logging-out player's defense to 0.8
+        /// (Player.GetDefenseStanceMod). A cancelled shutdown clears ShutdownInitiated and this turns off at once.
+        /// </summary>
+        public static bool ShutdownPacifyActive
+        {
+            get
+            {
+                if (!ShutdownInitiated || ShutdownTime == DateTime.MinValue) return false;
+                var secs = PropertyManager.GetLong("shutdown_pacify_seconds").Item;
+                return secs > 0 && (ShutdownTime - DateTime.UtcNow).TotalSeconds <= secs;
+            }
+        }
+
+        /// <summary>
         /// Sets the Shutdown Interval in Seconds
         /// </summary>
         /// <param name="interval">postive value representing seconds</param>
@@ -102,6 +118,7 @@ namespace ACE.Server.Managers
             ShutdownTime = shutdownTime;
 
             var lastNoticeTime = DateTime.UtcNow;
+            var pacifyAnnounced = false;     // Shadowgain 234
 
             // wait for shutdown interval to expire
             while (shutdownTime != DateTime.MinValue && shutdownTime >= DateTime.UtcNow)
@@ -122,6 +139,15 @@ namespace ACE.Server.Managers
                 }
 
                 lastNoticeTime = NotifyPlayersOfPendingShutdown(lastNoticeTime, shutdownTime.AddSeconds(1));
+
+                // Shadowgain 234: one line when the monsters stand down (shutdown_pacify_seconds)
+                if (!pacifyAnnounced && ShutdownPacifyActive)
+                {
+                    pacifyAnnounced = true;
+                    log.LogInformation("{Text:l}", "[SHADOWGAIN 234] Shutdown pacify active: monsters stop fighting players until the restart.");
+                    foreach (var player in PlayerManager.GetAllOnline())
+                        player.Session.WorldBroadcast("The monsters lose interest in you as the world prepares to restart.");
+                }
 
                 Thread.Sleep(10);
             }

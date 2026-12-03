@@ -270,6 +270,10 @@ namespace ACE.Server.WorldObjects
                 if (Tolerance.HasFlag(Tolerance.Monster) && (creature is Player || creature is CombatPet))
                     continue;
 
+                // Shadowgain 234: no new player targets while a restart is close (shutdown_pacify_seconds)
+                if ((creature is Player || creature is CombatPet) && this is not CombatPet && ServerManager.ShutdownPacifyActive)
+                    continue;
+
                 visibleTargets.Add(creature);
             }
 

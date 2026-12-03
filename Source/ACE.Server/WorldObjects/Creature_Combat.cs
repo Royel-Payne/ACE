@@ -1139,6 +1139,10 @@ namespace ACE.Server.WorldObjects
             if (!monster.Attackable && monster.TargetingTactic == TargetingTactic.None)
                 return false;
 
+            // Shadowgain 234: players and their pets wake nothing while a restart is close (shutdown_pacify_seconds)
+            if ((this is Player || this is CombatPet) && ACE.Server.Managers.ServerManager.ShutdownPacifyActive)
+                return false;
+
             // ensure monster is currently in idle state to wake up,
             // and it has no tolerance to players running nearby
             // TODO: investigate usage for tolerance
