@@ -422,6 +422,9 @@ namespace ACE.Server.Managers
             // 30-60fps this loop ticks at.
             ShadowgainInbound.Tick();
 
+            // Shadowgain 235: periodic activity log (who is where, what each area pays). Off at 0.
+            ShadowgainActivity.Tick();
+
             ServerPerformanceMonitor.RegisterEventEnd(ServerPerformanceMonitor.MonitorType.UpdateGameWorld_Entire);
             ServerPerformanceMonitor.RegisterCumulativeEvents();
 

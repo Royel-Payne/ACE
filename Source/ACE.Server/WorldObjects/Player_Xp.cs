@@ -131,6 +131,9 @@ namespace ACE.Server.WorldObjects
 
             TotalExperience += granted;
 
+            // Shadowgain 235: activity log - this is where real levelling XP comes from under unified progression.
+            ShadowgainActivity.RecordXp(this, granted, XpType.Proficiency);
+
             // Shadowgain 208: equipped levelling gear feeds from USE now.
             //
             // GrantXP grants item xp only for XpType.Kill or Quest. Kill xp returns at the top of
@@ -253,6 +256,9 @@ namespace ACE.Server.WorldObjects
         /// </summary>
         private void UpdateXpAndLevel(long amount, XpType xpType)
         {
+            // Shadowgain 235: activity log - XP as actually credited, after modifiers and the fellowship split.
+            ShadowgainActivity.RecordXp(this, amount, xpType);
+
             // Shadowgain 092: a quest turn-in ALSO grants attribute progress. Additive - the level
             // grant below is untouched, so content gates and the roll metric behave exactly as before.
             //

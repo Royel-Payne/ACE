@@ -204,6 +204,10 @@ namespace ACE.Server.WorldObjects
 
                 playerDamager.EarnXP((long)Math.Round(totalXP), XpType.Kill);
 
+                // Shadowgain 235: activity log - one kill credit per player with a damage share, plus the
+                // kill's base worth (XpOverride x damage share), recorded even while kill_xp_grants_level is off.
+                ShadowgainActivity.RecordKill(playerDamager, this, (long)Math.Round(totalXP));
+
                 // Shadowgain 007: the main Summoning path. Activating a device was never going to
                 // carry anyone from Summoning 50 to the 220 the next essence tier demands - Chris:
                 // "even if you spam summon these things it will be brutally slow".
